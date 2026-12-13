@@ -1,0 +1,12 @@
+// Firestore do projeto treinos-casagrande > Regras.
+// Acrescente este trecho dentro de "match /databases/{database}/documents { ... }" e clique em Publicar.
+// Libera só as coleções do app de viagens (prefixo vg_) para as três contas da família.
+match /{colecao}/{doc} {
+  allow read, write: if colecao.matches('vg_.*')
+    && request.auth != null
+    && request.auth.token.email in [
+      "marcoecasagrande@gmail.com",
+      "moemapina@gmail.com",
+      "alicecarvalhocasagrande@gmail.com"
+    ];
+}
