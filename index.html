@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Viagens e Eventos Casagrande</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-ver" content="viagens-v4"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="app-ver" content="viagens-v5"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viagens"><meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -279,7 +279,8 @@ button{cursor:pointer}
 .evs{display:flex;flex-direction:column;gap:8px;min-width:0}
 .grip{display:inline-block;width:14px;margin-left:-16px;margin-right:2px;color:var(--muted);cursor:grab;opacity:.45;touch-action:none;user-select:none;font-size:13px}.ev:hover .grip{opacity:1}
 .ev.dragging{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);position:relative;z-index:2}body.is-dragging{user-select:none;cursor:grabbing}body.is-dragging .grip{cursor:grabbing}
-.diamapa{position:relative;width:240px;height:150px;max-width:100%;margin-left:auto;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--surface-2,var(--surface));pointer-events:none;flex:none}.diamapa img{position:absolute;width:256px;height:256px;max-width:none}.diamapa svg{position:absolute;inset:0;width:100%;height:100%}.diamapa polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:5 5;stroke-linecap:round;stroke-linejoin:round;opacity:.95}.diamapa circle{fill:var(--accent);stroke:var(--surface);stroke-width:2}.diamapa .h circle{fill:var(--orange)}.diamapa text{fill:var(--surface);font:700 9px/1 var(--f-body,system-ui),sans-serif;text-anchor:middle;dominant-baseline:central}.diamapa .dmc{position:absolute;right:4px;bottom:2px;font-size:8px;color:var(--muted);opacity:.8}
+.diamapa img{pointer-events:none}.diamapa{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.diamapa::after{content:"";position:absolute;inset:0;border-radius:inherit;background:color-mix(in srgb,var(--accent) 22%,transparent);transform:scaleX(0);transform-origin:left;pointer-events:none}.diamapa.seg::after{transform:scaleX(1);transition:transform 2s linear}.diamapa.seg{transform:scale(.98);transition:transform .2s}.mapabox{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column;opacity:0;transition:opacity .2s ease;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}.mapabox.on{opacity:1}.mapabox[hidden]{display:none!important}.mapabox .mb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--ink)}.mapabox .mb-t{font-size:15px}.mapabox .mb-x{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;cursor:pointer}.mapabox .mb-m{flex:1;min-height:0}.mk2 span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 12px/1 system-ui,sans-serif;border:2px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.4)}.mk2.h span{background:var(--orange)}
+.diamapa{position:relative;width:240px;height:150px;max-width:100%;margin-left:auto;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--surface-2,var(--surface));flex:none}.diamapa img{position:absolute;width:256px;height:256px;max-width:none}.diamapa svg{position:absolute;inset:0;width:100%;height:100%}.diamapa polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:5 5;stroke-linecap:round;stroke-linejoin:round;opacity:.95}.diamapa circle{fill:var(--accent);stroke:var(--surface);stroke-width:2}.diamapa .h circle{fill:var(--orange)}.diamapa text{fill:var(--surface);font:700 9px/1 var(--f-body,system-ui),sans-serif;text-anchor:middle;dominant-baseline:central}.diamapa .dmc{position:absolute;right:4px;bottom:2px;font-size:8px;color:var(--muted);opacity:.8}
 .dayfoot{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}.dayfoot .add-day{margin:0}
 .daytools{display:flex;flex-wrap:wrap;gap:6px}.daytools .btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .daymap{flex:1 0 100%;order:9;height:min(360px,60vh);border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:8px;background:var(--bg)}
@@ -688,8 +689,41 @@ function miniMapa(day){
   const off=pts[0].hotel?0:1;
   const mk=sp.map((a,i)=>{const h=pts[i].hotel;return `<g class="${h?'h':''}"><circle cx="${a[0]}" cy="${a[1]}" r="8"/><text x="${a[0]}" y="${a[1]}">${h?'H':i+off}</text></g>`}).reverse().join('');
   const tit=pts.map((p,i)=>(p.hotel?'H':i+off)+'. '+p.t).join('\n');
-  return `<div class="diamapa" role="img" aria-label="Mapa do trajeto do dia" title="${esc(tit)}">${tiles}<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${sp.map(a=>a.join(',')).join(' ')}"/>${mk}</svg><span class="dmc">© Esri · OSM</span></div>`;
+  return `<div class="diamapa" data-day="${day}" role="img" aria-label="Mapa do trajeto do dia; segure 2 segundos para ampliar" title="Segure 2 segundos para ampliar\n${esc(tit)}">${tiles}<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${sp.map(a=>a.join(',')).join(' ')}"/>${mk}</svg><span class="dmc">© Esri · OSM</span></div>`;
 }
+/* segurar o mini-mapa 2 s → mapa grande com zoom */
+let DMH=null;
+function dmCancel(){if(!DMH)return;clearTimeout(DMH.t);DMH.el.classList.remove('seg');removeEventListener('pointermove',dmMove);removeEventListener('pointerup',dmCancel);removeEventListener('pointercancel',dmCancel);removeEventListener('scroll',dmCancel,true);DMH=null}
+function dmMove(e){if(DMH&&Math.hypot(e.clientX-DMH.x,e.clientY-DMH.y)>10)dmCancel()}
+addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.diamapa');if(!el)return;dmCancel();
+  el.classList.add('seg');DMH={el,x:e.clientX,y:e.clientY,t:setTimeout(()=>{const d=el.dataset.day;dmCancel();try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}abrirMapaDia(d)},2000)};
+  addEventListener('pointermove',dmMove);addEventListener('pointerup',dmCancel);addEventListener('pointercancel',dmCancel);addEventListener('scroll',dmCancel,true)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.diamapa'))e.preventDefault()});
+let MAPAG=null;
+async function abrirMapaDia(day){
+  const pts=(DAYSTOPS[day]||[]).filter(s=>s.lat!==null&&s.lng!==null);if(!pts.length)return;
+  let o=document.getElementById('mapaBox');
+  if(!o){document.body.insertAdjacentHTML('beforeend','<div id="mapaBox" class="mapabox" role="dialog" aria-modal="true" aria-label="Mapa do dia" hidden><div class="mb-top"><b class="mb-t"></b><button type="button" class="mb-x" aria-label="Fechar" onclick="fecharMapaDia()">✕</button></div><div class="mb-m"></div></div>');o=document.getElementById('mapaBox');addEventListener('keydown',e=>{if(e.key==='Escape')fecharMapaDia()})}
+  const dd=pd(day);o.querySelector('.mb-t').textContent=`${dd.getDate()} ${MO[dd.getMonth()]} · trajeto do dia`;
+  o.hidden=false;requestAnimationFrame(()=>o.classList.add('on'));document.documentElement.style.overflow='hidden';
+  const box=o.querySelector('.mb-m');
+  if(MAPAG){MAPAG.remove();MAPAG=null}
+  if(!window.L){box.innerHTML='<div class="muted" style="padding:20px;text-align:center">Carregando mapa…</div>';try{await needLeaflet()}catch(e){box.innerHTML='<div class="muted" style="padding:20px;text-align:center">Não foi possível carregar o mapa.</div>';return}}
+  box.innerHTML='';
+  const dark=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const m=L.map(box,{zoomControl:true,attributionControl:true,tap:true});MAPAG=m;
+  const esri=n=>`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${n}/MapServer/tile/{z}/{y}/{x}`;
+  L.tileLayer(esri(dark?'World_Dark_Gray_Base':'World_Light_Gray_Base'),{maxZoom:16,attribution:'© Esri, HERE, Garmin, © OpenStreetMap'}).addTo(m);
+  L.tileLayer(esri(dark?'World_Dark_Gray_Reference':'World_Light_Gray_Reference'),{maxZoom:16}).addTo(m);
+  const ll=pts.map(p=>[p.lat,p.lng]);const cs=getComputedStyle(document.documentElement);
+  if(ll.length>1)L.polyline(ll,{color:cs.getPropertyValue('--accent').trim()||'#7C9CFF',weight:4,opacity:.9,dashArray:'7 7'}).addTo(m);
+  const off=pts[0].hotel?0:1;
+  pts.forEach((p,i)=>{const lab=p.hotel?'H':String(i+off);
+    L.marker([p.lat,p.lng],{zIndexOffset:-i,icon:L.divIcon({className:'mk2'+(p.hotel?' h':''),html:`<span>${lab}</span>`,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(m)
+     .bindPopup(`<b>${esc(p.t)}</b>${p.h?`<br>${esc(p.h)}`:''}${p.q?`<br><a href="${esc(mapUrl(p.q))}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>`:''}`)});
+  setTimeout(()=>{m.invalidateSize();if(ll.length===1)m.setView(ll[0],15);else m.fitBounds(ll,{padding:[40,40]})},80);
+}
+function fecharMapaDia(){const o=document.getElementById('mapaBox');if(!o||o.hidden)return;o.classList.remove('on');document.documentElement.style.overflow='';setTimeout(()=>{o.hidden=true;if(MAPAG){MAPAG.remove();MAPAG=null}},200)}
 /* segurar uma atividade por 4 segundos para editar */
 const HOLD_MS=4000;let HOLD=null;
 /* segurar 3 s num endereço → abre no Google Maps (ao soltar, para o navegador não bloquear) */
