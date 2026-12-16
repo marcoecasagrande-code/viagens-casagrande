@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Viagens e Eventos Casagrande</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-ver" content="viagens-v1"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="app-ver" content="viagens-v3"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viagens"><meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -279,6 +279,7 @@ button{cursor:pointer}
 .evs{display:flex;flex-direction:column;gap:8px;min-width:0}
 .grip{display:inline-block;width:14px;margin-left:-16px;margin-right:2px;color:var(--muted);cursor:grab;opacity:.45;touch-action:none;user-select:none;font-size:13px}.ev:hover .grip{opacity:1}
 .ev.dragging{background:color-mix(in srgb,var(--accent) 16%,var(--surface));border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);position:relative;z-index:2}body.is-dragging{user-select:none;cursor:grabbing}body.is-dragging .grip{cursor:grabbing}
+.mmap{position:relative;width:240px;height:150px;max-width:100%;margin-left:auto;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--surface-2,var(--surface));pointer-events:none;flex:none}.mmap img{position:absolute;width:256px;height:256px;max-width:none}.mmap svg{position:absolute;inset:0;width:100%;height:100%}.mmap polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:5 5;stroke-linecap:round;stroke-linejoin:round;opacity:.95}.mmap circle{fill:var(--accent);stroke:var(--surface);stroke-width:2}.mmap .h circle{fill:var(--orange)}.mmap text{fill:var(--surface);font:700 9px/1 var(--f-body,system-ui),sans-serif;text-anchor:middle;dominant-baseline:central}.mmap .mmc{position:absolute;right:4px;bottom:2px;font-size:8px;color:var(--muted);opacity:.8}
 .dayfoot{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}.dayfoot .add-day{margin:0}
 .daytools{display:flex;flex-wrap:wrap;gap:6px}.daytools .btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .daymap{flex:1 0 100%;order:9;height:min(360px,60vh);border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:8px;background:var(--bg)}
@@ -667,6 +668,27 @@ async function toggleMap(day,btn){
      .bindPopup(`<b>${esc(p.t)}</b>${p.h?`<br>${esc(p.h)}`:''}${p.q?`<br><a href="${esc(mapUrl(p.q))}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>`:''}`)});
   if(ll.length===1)m.setView(ll[0],15);else m.fitBounds(ll,{padding:[28,28]});
   setTimeout(()=>m.invalidateSize(),60);
+}
+/* mini-mapa fixo do dia (canto do cartão): pontos numerados e trajeto, sem interação */
+function miniMapa(day){
+  const pts=(DAYSTOPS[day]||[]).filter(s=>s.lat!==null&&s.lng!==null&&isFinite(s.lat)&&isFinite(s.lng));
+  if(pts.length<2)return '';
+  const W=240,H=150,PAD=22,T=256;
+  const px=(p,z)=>{const s=T*Math.pow(2,z),sn=Math.sin(p.lat*Math.PI/180);return [(p.lng+180)/360*s,(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*s]};
+  let z=16;for(;z>2;z--){const xy=pts.map(p=>px(p,z));const xs=xy.map(a=>a[0]),ys=xy.map(a=>a[1]);if(Math.max(...xs)-Math.min(...xs)<=W-2*PAD&&Math.max(...ys)-Math.min(...ys)<=H-2*PAD)break}
+  const xy=pts.map(p=>px(p,z));const xs=xy.map(a=>a[0]),ys=xy.map(a=>a[1]);
+  const x0=(Math.max(...xs)+Math.min(...xs))/2-W/2,y0=(Math.max(...ys)+Math.min(...ys))/2-H/2,n=Math.pow(2,z);
+  const dark=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const esri=(l,tz,ty,tx)=>`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${l}/MapServer/tile/${tz}/${ty}/${tx}`;
+  let tiles='';
+  for(let ty=Math.floor(y0/T);ty<=Math.floor((y0+H)/T);ty++){if(ty<0||ty>=n)continue;
+    for(let tx=Math.floor(x0/T);tx<=Math.floor((x0+W)/T);tx++){const wx=((tx%n)+n)%n,st=`left:${Math.round(tx*T-x0)}px;top:${Math.round(ty*T-y0)}px`;
+      tiles+=`<img src="${esri(dark?'World_Dark_Gray_Base':'World_Light_Gray_Base',z,ty,wx)}" style="${st}" alt="" loading="lazy" onerror="this.closest('.mmap').remove()"><img src="${esri(dark?'World_Dark_Gray_Reference':'World_Light_Gray_Reference',z,ty,wx)}" style="${st}" alt="" loading="lazy" onerror="this.remove()">`}}
+  const sp=xy.map(a=>[+(a[0]-x0).toFixed(1),+(a[1]-y0).toFixed(1)]);
+  const off=pts[0].hotel?0:1;
+  const mk=sp.map((a,i)=>{const h=pts[i].hotel;return `<g class="${h?'h':''}"><circle cx="${a[0]}" cy="${a[1]}" r="8"/><text x="${a[0]}" y="${a[1]}">${h?'H':i+off}</text></g>`}).reverse().join('');
+  const tit=pts.map((p,i)=>(p.hotel?'H':i+off)+'. '+p.t).join('\n');
+  return `<div class="mmap" role="img" aria-label="Mapa do trajeto do dia" title="${esc(tit)}">${tiles}<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${sp.map(a=>a.join(',')).join(' ')}"/>${mk}</svg><span class="mmc">© Esri · OSM</span></div>`;
 }
 /* segurar uma atividade por 4 segundos para editar */
 const HOLD_MS=4000;let HOLD=null;
@@ -1613,7 +1635,7 @@ function viewDays(t,rs){
     out.push(`<article class="day${day===today?' today':''}">
       <div class="date"><div class="dv"><div class="w">Dia ${n} · ${WD[dd.getDay()]}</div><div class="d">${dd.getDate()} <span class="m">${MO[dd.getMonth()]}</span></div>${city?`<div class="c">${esc(city)}</div>`:'<div class="c"></div>'}</div></div>
       <div class="evs" data-day="${day}">${feriadoDia(day,city)}${evs.map(e=>`<div class="ev${e.stay?' stay':''}${/^clima previsto/i.test(e.t||'')?' clima':''}"${e.ag?` data-ag="${e.ag}" tabindex="0" title="Segure por 4 segundos para editar"`:''} data-sk="${sk(e)}"><span class="t">${e.ag&&!/^clima previsto/i.test(e.t||'')?'<span class="grip" title="Arraste para mudar a ordem ou o dia" aria-label="Arrastar">⠿</span>':''}${!e.stay&&!/^clima previsto/i.test(e.t||'')&&(e.ag||e.id)?`<span class="thold" data-thold="${e.ag?'ag:'+esc(e.ag):'r:'+esc(e.id)+':'+(/^(Check-out|Devolução)/.test(e.t||'')?'fim':'ini')}" title="Segure 3 segundos para mudar dia e horário">${esc(e.h||'--:--')}</span>`:esc(e.h)}</span>${badgeX(e.k,e.t+'|~|'+(e.q||''))}<div class="x">${e.stay||/^(Check-out|Devolução)/.test(e.t||'')?'':capaImg(e.id)}${esc(e.t)}${e.stay?'':pinLink(e.q,e.t)}${e.id&&!e.stay?warnMini(e.id):''}${e.s||e.arr?`<div class="sub">${e.arr?arrHL(e.arr):''}${e.q&&!e.stay&&e.s?`<span class="addrhold" data-mapq="${esc(e.q)}" title="Segure 3 segundos para abrir no Google Maps">${esc(e.s)}</span>`:esc(e.s||'')}</div>`:''}${e.k==='voo'&&e.id&&!e.stay?saidaHTML(S.res.find(x=>x.id===e.id)||{},1)+trechosHTML(S.res.find(x=>x.id===e.id)||{},0,e.junto):''}${['passeio','outro'].includes(e.k)&&!e.stay&&!/^(ida|volta|uber|metr|a p[eé]|t[aá]xi|sa[ií]da|[oô]nibus)/i.test(e.t||'')?atrLinha(atrInfo(e.t,e.q),day,e.h,e.t):''}</div>${e.ag?'<span></span>':e.id&&!e.stay?`<span class="acts"><button class="btn ghost small" onclick="openRes('${e.id}')">Ver</button></span>`:'<span></span>'}</div>`).join('')||'<div class="muted" style="font-size:14px">Dia livre.</div>'}
-      </div><div class="dayfoot">${dayTools(day,stops)}<button class="btn ghost small ico add-day" onclick="agForm(null,'${day}')" aria-label="Nova atividade neste dia" title="Nova atividade"><svg viewBox="0 0 16 16" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button></div>
+      </div><div class="dayfoot">${dayTools(day,stops)}<button class="btn ghost small ico add-day" onclick="agForm(null,'${day}')" aria-label="Nova atividade neste dia" title="Nova atividade"><svg viewBox="0 0 16 16" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>${miniMapa(day)}</div>
     </article>`);
     d.setDate(d.getDate()+1);n++;
   }
