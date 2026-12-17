@@ -195,6 +195,7 @@ button{cursor:pointer}
 .insure .ih{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .insure .ir{display:flex;align-items:center;gap:12px;padding:6px 0}.insure .ir+.ir{border-top:1px dashed color-mix(in srgb,var(--tc) 30%,transparent)}
 .insure .x{flex:1;min-width:0}.insure .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.insure .sos{flex:none;align-self:flex-start;text-align:right;color:var(--orange);border:1px solid color-mix(in srgb,var(--orange) 45%,transparent);background:color-mix(in srgb,var(--orange) 9%,transparent);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.35}.insure .sos-t{font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}.insure .sos a{display:flex;justify-content:flex-end;gap:8px;color:inherit;text-decoration:none;white-space:nowrap}.insure .sos a span{opacity:.85}.insure .sos a b{font-family:var(--f-mono,ui-monospace,monospace);font-weight:600}.insure .sos-n{font-size:11px;opacity:.85;margin-top:2px}@media (max-width:560px){.insure .ir{flex-wrap:wrap}.insure .sos{order:3;flex:1 1 100%;text-align:left}.insure .sos a{justify-content:flex-start}}
 .btn:has(.pp){display:inline-flex;align-items:center;gap:7px;padding-block:5px}.btn .pp{flex:none;display:block;margin-left:-3px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .btn.small{padding:4px 9px;font-size:13px}
@@ -601,7 +602,7 @@ async function moveLoose(id,tripId){
 
 function preTop(t,rs){
   const segs=rs.filter(r=>r.tipo==='seguro'&&r.status!=='cancelada');
-  const segBox=segs.length?`<section class="insure ty-seguro" aria-label="Seguro viagem"><div class="ih">${badge('seguro')}<span class="eyebrow" style="color:var(--tc)">Seguro viagem · vale para a viagem toda</span></div>${segs.map(r=>`<div class="ir"><div class="x"><b>${esc(r.titulo)}</b>${warnMini(r.id)}<div class="sub">${[r.fornecedor,r.inicio?fmtD(r.inicio)+(r.fim&&r.fim!==r.inicio?' → '+fmtD(r.fim):''):'',r.confirmacao?'apólice '+r.confirmacao:'',r.detalhe].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn ghost small" onclick="openRes('${r.id}')">Ver</button></div>`).join('')}</section>`:'';
+  const segBox=segs.length?`<section class="insure ty-seguro" aria-label="Seguro viagem"><div class="ih">${badge('seguro')}<span class="eyebrow" style="color:var(--tc)">Seguro viagem · vale para a viagem toda</span></div>${segs.map(r=>{const sos=segContato(r);return `<div class="ir"><div class="x"><b>${esc(r.titulo)}</b>${warnMini(r.id)}<div class="sub">${[r.fornecedor,r.inicio?fmtD(r.inicio)+(r.fim&&r.fim!==r.inicio?' → '+fmtD(r.fim):''):'',r.confirmacao?'apólice '+r.confirmacao:'',r.detalhe].filter(Boolean).map(esc).join(' · ')}</div></div>${sos}<button class="btn ghost small" onclick="openRes('${r.id}')">Ver</button></div>`}).join('')}</section>`:'';
   const pb=pessoasBox(t);
   return segBox||pb?`<div class="pretop">${segBox}${pb}</div>`:'';
 }
@@ -710,6 +711,14 @@ async function abrirMapaDia(day){
   setTimeout(()=>{m.invalidateSize();if(ll.length===1)m.setView(ll[0],15);else m.fitBounds(ll,{padding:[40,40]})},80);
 }
 function fecharMapaDia(){const o=document.getElementById('mapaBox');if(!o||o.hidden)return;o.classList.remove('on');document.documentElement.style.overflow='';setTimeout(()=>{o.hidden=true;if(MAPAG){MAPAG.remove();MAPAG=null}},200)}
+/* contato de emergência do seguro viagem (canto do quadro do seguro, em laranja) */
+const SEG_CONTATOS=[
+  {re:/visa|aig/i,t:'Emergência 24h · Visa/AIG',l:[['Brasil','0800 891 3679'],['EUA e Canadá','+1 800 396 9665'],['Outros países','+1 303 967 1098']],n:'Opção 1 português · 3 benefícios · benefits@ap-visa.com'}
+];
+function segContato(r){const txt=[r.fornecedor,r.titulo,r.notas].join(' ');let c=SEG_CONTATOS.find(x=>x.re.test(txt));
+  if(r.emergencia){const l=String(r.emergencia).split(/\n|;/).map(s=>s.split('|').map(x=>x.trim())).filter(a=>a[0]);c={t:'Emergência 24h',l:l.map(a=>a.length>1?a:['',a[0]]),n:''}}
+  if(!c)return '';
+  return `<div class="sos" role="note" aria-label="${esc(c.t)}"><div class="sos-t">${esc(c.t)}</div>${c.l.map(([p,n])=>`<a href="tel:${esc(n.replace(/[^+\d]/g,''))}" onclick="event.stopPropagation()">${p?`<span>${esc(p)}</span>`:''}<b>${esc(n)}</b></a>`).join('')}${c.n?`<div class="sos-n">${esc(c.n)}</div>`:''}</div>`}
 /* segurar uma atividade por 4 segundos para editar */
 const HOLD_MS=4000;let HOLD=null;
 /* segurar 3 s num endereço → abre no Google Maps (ao soltar, para o navegador não bloquear) */
