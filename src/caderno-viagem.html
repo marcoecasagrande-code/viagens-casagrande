@@ -186,6 +186,7 @@ button{cursor:pointer}
 .person .av{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:18px;color:#fff;background:var(--pc);box-shadow:0 0 0 2px var(--surface),0 0 0 3px color-mix(in srgb,var(--pc) 45%,transparent);transition:transform .15s}
 .person:hover .av{transform:translateY(-2px)}.person .av i{position:absolute;right:-4px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .person .nm{font-size:13px;font-weight:500}
+.ppdoc img{cursor:zoom-in}.ppup{display:inline-block;margin-top:8px;font-size:13px;color:var(--accent);cursor:pointer;text-decoration:underline}.ppup input{display:none}.ppdoc .ph{gap:6px}.dzoom{position:fixed;inset:0;z-index:9500;background:rgba(6,9,16,.94);display:flex;flex-direction:column}.dzoom .dz-in{flex:1;overflow:auto;display:grid;place-items:center;padding:12px}.dzoom img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;display:block}.dzoom.z2 .dz-in{place-items:start}.dzoom.z2 img{max-width:none;max-height:none;width:220%;cursor:zoom-out}.dzoom .dz-x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,26,38,.8);color:#fff;font-size:18px;cursor:pointer}.dzoom .dz-d{color:#AEB7C8;font-size:12px;text-align:center;padding:8px 8px max(10px,env(safe-area-inset-bottom,0px))}
 .ppgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .ppdoc{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .ppdoc .ph{min-height:140px;display:grid;place-items:center;background:color-mix(in srgb,var(--line) 40%,transparent);padding:8px;text-align:center;font-size:13px}
@@ -1891,10 +1892,10 @@ function pessoaDlg(nome){
   const p=PESSOAS.find(x=>x.nome===nome);if(!p)return;
   const live=!!(window.google&&google.script&&google.script.run);
   openDlg(`<h2>${esc(p.nome)} · documentos</h2>
-   <div class="ppgrid">${p.docs.map(([l,s,id])=>`<figure class="ppdoc"><div class="ph" id="ph-${id}">${live?'<span class="muted">Carregando foto…</span>':`<span class="muted">A foto abre no Google Drive.</span>`}</div><figcaption><b>${esc(l)}</b> · ${esc(s)} <a href="${driveUrl(id)}" target="_blank" rel="noopener">Abrir no Drive ↗</a></figcaption></figure>`).join('')}</div>
+   <div class="ppgrid">${p.docs.map(([l,s,id])=>`<figure class="ppdoc"><div class="ph" id="ph-${id}">${live||S.db?'<span class="muted">Carregando foto…</span>':`<span class="muted">A foto abre no Google Drive.</span>`}</div><figcaption><b>${esc(l)}</b> · ${esc(s)} <a href="${driveUrl(id)}" target="_blank" rel="noopener">Abrir no Drive ↗</a></figcaption></figure>`).join('')}</div>
    ${p.extra&&p.extra.length?`<div class="links">${p.extra.map(([l,id])=>`<a href="${driveUrl(id)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('')}</div>`:''}
    <div class="formacts"><span></span><button class="btn primary" value="cancel" formnovalidate>Fechar</button></div>`,async()=>{});
-  if(!live)return;
+  if(!live){if(S.db)p.docs.forEach(([l,,id])=>docFotoMostra(id,l,p.nome));return}
   p.docs.forEach(([l,,id])=>{
     const put=src=>{const el=document.getElementById('ph-'+id);if(el)el.innerHTML=`<img src="${src}" alt="${esc(l)} de ${esc(p.nome)}">`;};
     if(FOTO[id]){put(FOTO[id]);return}
@@ -1902,6 +1903,17 @@ function pessoaDlg(nome){
       .withFailureHandler(e=>{const el=document.getElementById('ph-'+id);if(el)el.innerHTML='<span class="muted">Não foi possível carregar: '+esc(String(e&&e.message||e))+'</span>'}).getFoto(id);
   });
 }
+/* App do GitHub: foto do documento guardada no Firebase (só a família lê). Toque na foto para ampliar. */
+async function docFotoMostra(id,l,nome){const el=document.getElementById('ph-'+id);if(!el)return;
+  let d=null;try{const g=await S.db.collection('docfotos').doc(id).get();d=g.exists?g.data():null}catch(e){}
+  const alt=esc(l)+' de '+esc(nome);
+  const troca=`<label class="ppup">${d?'Trocar foto':'Adicionar foto do documento'}<input type="file" accept="image/*" onchange="docFotoEnvia(this,'${id}','${esc(l)}','${esc(nome)}')"></label>`;
+  el.innerHTML=d&&d.arq?`<img src="${esc(d.arq)}" alt="${alt}" onclick="docZoom(this)" title="Toque para ampliar">${troca}`:`<span class="muted">Foto ainda não guardada no app.</span>${troca}`}
+async function docFotoEnvia(inp,id,l,nome){const f=inp.files&&inp.files[0];if(!f)return;const el=document.getElementById('ph-'+id);if(el)el.innerHTML='<span class="muted">Guardando foto…</span>';
+  try{const r=await subirArq(f,{id:'docs',nome:'Documentos'});await S.db.collection('docfotos').doc(id).set({arq:r.url,nome:f.name||'',em:new Date().toISOString(),por:window.__QUEM||''});}catch(e){if(el)el.innerHTML='<span class="muted">Não foi possível guardar: '+esc(String(e&&e.message||e))+'</span>';return}
+  docFotoMostra(id,l,nome)}
+function docZoom(img){const host=document.querySelector('dialog[open]')||document.body;const o=document.createElement('div');o.className='dzoom';o.innerHTML=`<div class="dz-in"><img src="${img.src}" alt="${esc(img.alt)}"></div><button type="button" class="dz-x" aria-label="Fechar">✕</button><div class="dz-d">Toque na foto para aproximar · ✕ para fechar</div>`;
+  const im=o.querySelector('img');im.addEventListener('click',e=>{e.stopPropagation();o.classList.toggle('z2')});o.querySelector('.dz-x').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();o.remove()});host.appendChild(o)}
 /* Marcos: um desenho pequeno e característico de cada lugar, mostrado ao lado dos destinos. */
 const MARCOS=[
  ['Estátua da Liberdade',/nova york|new york|eua|estados unidos/i,'<g fill="currentColor" stroke="none"><path d="M22.2 1.2c1.5 1.4 1.8 2.9.5 4-.2-.6-.5-.9-.9-1.1.1.6-.1 1-.6 1.2-.7-1.3-.4-2.6 1-4.1z"/><path d="M20.7 5.4h2.5l-.6 1.4h-1.3z"/><path d="M21.3 6.6l1 .3-2.6 7.2-1.5-.6z"/><circle cx="15.8" cy="10.5" r="1.6"/><path d="M14.28 10.20 L12.47 9.42 L14.40 9.84Z M14.61 9.50 L13.41 7.94 L14.89 9.25Z M15.17 9.08 L14.78 7.15 L15.53 8.97Z M15.83 8.95 L16.29 7.03 L16.20 9.00Z M16.48 9.11 L17.71 7.56 L16.80 9.31Z M17.02 9.55 L18.80 8.70 L17.22 9.87Z M17.32 10.20 L19.29 10.26 L17.35 10.58Z"/><path d="M13.4 13.3c.7-.6 1.5-.9 2.4-.9 1 0 2 .3 2.7.8l.3.3c-.1 3.6.3 7.4 1.1 11.1h-8.1c.7-3.6 1.1-7.5 1.6-11.3z"/><path d="M11.4 15.2l2.3-.8.9 2.8-2.3.8z"/><path d="M10.9 24.6h10.2v1H10.9zM11.9 25.9h8.2v2.7h-8.2zM10.1 28.9h11.8v1.6H10.1z"/></g><g stroke="var(--icoBg,#fff)" stroke-width=".5" stroke-linecap="round" fill="none" opacity=".8"><path d="M15.4 14c-.2 3.2-.3 6.8 0 10.2M17.5 14.2c0 3.3.4 6.8 1 10.2M13.9 18.6c1.6.5 3.5.5 5.1-.1"/><path d="M14 27.2h4"/></g>'],
