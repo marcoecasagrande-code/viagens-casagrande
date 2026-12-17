@@ -84,6 +84,25 @@
      A chave fica só na configuração da família no Firestore (vg_config/inbox). Cada item é uma gravação:
      {op: "set" | "update" | "delete", col, id, data}. O app aplica os itens novos (ts maior que o último aplicado). */
   const deB64u = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)), c => c.charCodeAt(0));
+
+  /* importação única de fotos de documentos (passaportes/vistos): link .../#docs=<chave>&arq=<arquivo>.
+     A chave vem só no link, não é guardada; cada foto vai para vg_arquivos e o endereço para vg_docfotos/<id do Drive>. */
+  async function importaDocs() {
+    const m = location.hash.match(/docs=([A-Za-z0-9_-]{20,})&arq=([A-Za-z0-9_.-]+\.json)/); if (!m) return 0;
+    history.replaceState(null, "", location.pathname + location.search);
+    const r = await fetch("inbox/" + m[2] + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("arquivo de importação não encontrado");
+    const lista = await r.json();
+    const key = await crypto.subtle.importKey("raw", deB64u(m[1]), "AES-GCM", false, ["decrypt"]);
+    let n = 0;
+    for (const it of lista) {
+      const bin = await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64u(it.iv) }, key, deB64u(it.ct));
+      const blob = new Blob([bin], { type: it.tipo || "image/jpeg" });
+      const up = await assets.upload(blob);
+      await fs.collection(PFX + "docfotos").doc(it.id).set({ arq: up.url, nome: it.nome || "", em: new Date().toISOString(), por: "importação" });
+      n++;
+    }
+    return n;
+  }
   async function lerCaixa() {
     const cfgRef = fs.collection(PFX + "config").doc("inbox");
     // a chave chega uma vez pelo link .../#chave=XXXX e fica guardada para a família
@@ -154,6 +173,7 @@
     const n = nomeDe(u); if (n) { window.__QUEM = n; try { localStorage.setItem("cv.quem", n); } catch {} }
     if (tela) tela.hidden = true;
     try { await lerCaixa(); } catch (e) {}
+    try { const n = await importaDocs(); if (n) { const d = document.createElement("div"); d.textContent = n + " foto(s) de documentos guardada(s) no app."; d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;background:#1D2638;color:#fff;padding:10px 16px;border-radius:10px;font:500 14px system-ui"; document.body.appendChild(d); setTimeout(() => d.remove(), 6000); } } catch (e) { console.error("importação de documentos", e); }
     aberto = true; liberar();
     setTimeout(mostraInstalar, 1500); addSair(u);
   });
