@@ -325,6 +325,32 @@ button{cursor:pointer}
 .ticket a:hover{text-decoration:underline}
 @media (max-width:520px){.ticket{grid-template-columns:1fr}.ticket .stub{border-left:0;border-top:2px dashed var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}}
 .tab[data-k=problemas]{margin-left:auto;white-space:nowrap}.tprob{display:inline-flex;vertical-align:-2px;margin-right:6px;color:#E5484D}.tprob svg{width:16px;height:16px}
+/* viagem em grupo */
+.grupo .gbtns{display:flex;gap:6px;flex-wrap:wrap}
+.gtot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px}.gtot>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:0}.gtot .v{font-size:20px;font-weight:700;margin-top:2px}
+@media (max-width:520px){.gtot{grid-template-columns:1fr 1fr}.gtot>div:first-child{grid-column:1/-1}}
+.gsal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.gp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);min-width:0}
+.gpn{font-size:15px}.gpk{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--muted);margin-top:4px}.gpk b{color:var(--ink);font-weight:600}
+.gbar{height:5px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}.gbar i{display:block;height:100%;border-radius:3px;background:var(--muted)}
+.gp.pos .gbar i{background:var(--ok)}.gp.neg .gbar i{background:var(--orange)}
+.gps{font-size:13.5px;font-weight:700;margin-top:6px}.gp.pos .gps{color:var(--ok)}.gp.neg .gps{color:var(--orange)}.gp.zero .gps{color:var(--muted)}
+.gac{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gac li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:10px 12px;background:var(--surface);font-size:14px}
+.gac .gv{color:var(--orange)}
+.gok{border:1px dashed var(--line);border-radius:10px;padding:12px;color:var(--muted);font-size:14px}
+.glist{display:flex;flex-direction:column;gap:6px}
+.gd{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 12px;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.gd:hover{border-color:var(--accent)}
+.gdd{flex:none;width:48px;font-size:12px;color:var(--muted)}.gdx{flex:1;min-width:0;display:flex;flex-direction:column}.gdx .muted{font-size:12.5px}
+.gdx .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gdv{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:14px}.gdv .muted{font-size:12px}
+.gphd,.gprow{display:grid;grid-template-columns:1fr 80px 36px;gap:8px;align-items:center}.gphd{font-size:12px;color:var(--muted)}#gprows{display:flex;flex-direction:column;gap:6px}
+.gpgs,.gparts{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.gline{display:grid;grid-template-columns:minmax(0,1fr) 84px 78px;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+label.gline{flex-direction:row}.gpgs .gline{grid-template-columns:1fr 130px}
+.gchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500}
+.gsh{font-size:12px;text-align:right;white-space:nowrap}.gprev{margin:0;font-size:13px}
+.tgrp{display:inline-flex;vertical-align:-3px;margin-right:5px}.tgrp svg{width:17px;height:17px}
 .prob{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface);margin-bottom:12px;min-width:0}
 .prob .ph{display:flex;gap:12px;align-items:flex-start}.prob .ph .x{flex:1;min-width:0}.prob .ph b{font-size:16px}
 .prob .pico{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--bad-soft);color:var(--bad)}.prob .pico svg{width:18px;height:18px}
@@ -468,7 +494,7 @@ const tripDates=t=>!t.inicio?'':t.aprox==='ano'?t.inicio.slice(0,4):t.aprox==='m
 const WD=['dom','seg','ter','qua','qui','sex','sáb'];
 const MO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 
-const S={db:null,trips:[],res:[],agenda:[],tasks:[],loose:[],places:[],probs:[],view:'trip',cur:null,tab:'cronograma',filter:'todos',ready:{t:0,r:0,a:0,k:0}};
+const S={db:null,trips:[],res:[],agenda:[],tasks:[],loose:[],places:[],probs:[],desp:[],acer:[],view:'trip',cur:null,tab:'cronograma',filter:'todos',ready:{t:0,r:0,a:0,k:0}};
 try{const t=localStorage.getItem('cv.tab');if(t)S.tab=t;const c=localStorage.getItem('cv.trip');if(c)S.cur=c;}catch(e){}
 S.lista=true;S.view='trip'; /* ao abrir, sempre começa na tela de lista com o mapa */
 
@@ -530,7 +556,7 @@ function render(){renderHello();renderPins();if(!(S.lista&&S.view==='trip'))embe
   <div class="daily"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.6h-2.6"/></svg>Atualizado diariamente</div></div></div>
   ${preTop(t,rs)}
   <nav class="tabs" role="tablist">
-    ${[['cronograma','Cronograma'],['reservas','Reservas'],['lugares','<span class="tl-long">Lugares </span>Pré-selecionados'+(S.places.filter(p=>p.tripId===S.cur).length?' · '+S.places.filter(p=>p.tripId===S.cur).length:'')],['planejamento','Planejamento'],['sugestoes','Sugestões'],['problemas','<span class="tprob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><rect x="11" y="8.5" width="2" height="6" rx="1" fill="#fff"/><circle cx="12" cy="17.3" r="1.2" fill="#fff"/></svg></span>Problemas<span class="tl-long"> na viagem</span>'+(S.probs.filter(p=>p.tripId===S.cur).length?' · '+S.probs.filter(p=>p.tripId===S.cur).length:'')]].map(([k,l])=>`<button class="tab" data-k="${k}" role="tab" aria-selected="${S.tab===k}" onclick="setTab('${k}')">${l}</button>`).join('')}
+    ${[['cronograma','Cronograma'],['reservas','Reservas'],['lugares','<span class="tl-long">Lugares </span>Pré-selecionados'+(S.places.filter(p=>p.tripId===S.cur).length?' · '+S.places.filter(p=>p.tripId===S.cur).length:'')],['planejamento','Planejamento'],...(t.grupo?[['grupo','<span class="tgrp">'+GICO+'</span>Grupo']]:[]),['sugestoes','Sugestões'],['problemas','<span class="tprob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><rect x="11" y="8.5" width="2" height="6" rx="1" fill="#fff"/><circle cx="12" cy="17.3" r="1.2" fill="#fff"/></svg></span>Problemas<span class="tl-long"> na viagem</span>'+(S.probs.filter(p=>p.tripId===S.cur).length?' · '+S.probs.filter(p=>p.tripId===S.cur).length:'')]].map(([k,l])=>`<button class="tab" data-k="${k}" role="tab" aria-selected="${S.tab===k}" onclick="setTab('${k}')">${l}</button>`).join('')}
   </nav>
   <section id="view"></section>
   <section class="tripacts" aria-label="Ações da viagem"><button class="btn rbtn" onclick="abrirResumo()"><span class="rcif" aria-hidden="true">$</span>Resumo da viagem</button><button class="btn" onclick="docsDlg('${t.id}')"><svg class="pp" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M17.6 3.2h1.1a1 1 0 0 1 1 1v15.6a1 1 0 0 1-1 1h-1.1z" fill="#EFE8D6" stroke="#B9AE93" stroke-width=".5"/><rect x="4.3" y="2" width="14.2" height="20" rx="2" fill="#1F3D6B"/><path d="M6.3 2h-.0a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h.4V2z" fill="#142B4F"/><rect x="4.3" y="2" width="14.2" height="20" rx="2" fill="none" stroke="#0E1F3A" stroke-width=".6"/><g fill="none" stroke="#E3B85C" stroke-width=".8" stroke-linecap="round"><circle cx="12.1" cy="9.6" r="3.7"/><ellipse cx="12.1" cy="9.6" rx="1.55" ry="3.7"/><path d="M8.4 9.6h7.4M8.9 7.8h6.4M8.9 11.4h6.4"/><path d="M9.4 15.9h5.4" stroke-width="1"/><path d="M10.3 17.9h3.6" stroke-width=".7" opacity=".8"/></g><rect x="10.9" y="19.3" width="2.4" height="1.5" rx=".35" fill="none" stroke="#E3B85C" stroke-width=".5" opacity=".85"/></svg>Documentação necessária</button><button class="btn" onclick="tripForm('${t.id}')">Editar viagem</button><button class="btn primary" onclick="resForm()">Nova reserva</button></section>`;
@@ -540,6 +566,7 @@ function render(){renderHello();renderPins();if(!(S.lista&&S.view==='trip'))embe
   else if(S.tab==='lugares')v.innerHTML=viewPlaces(t);
   else if(S.tab==='sugestoes')v.innerHTML=viewSug(t);
   else if(S.tab==='problemas')v.innerHTML=viewProb(t);
+  else if(S.tab==='grupo'&&t.grupo)v.innerHTML=viewGrupo(t);
   else{v.innerHTML=viewDays(t,rs);initDrag();initHold()}
 }
 
@@ -1841,15 +1868,156 @@ function tripForm(id){
     <div class="grid2"><label>Ida<input type="date" name="inicio" id="f-tini" required value="${esc(t.inicio)}"></label><label>Volta<input type="date" name="fim" id="f-tfim" required value="${esc(t.fim)}"></label></div>
     <label>Viajantes<input type="text" name="viajantes" id="f-tvia" value="${esc(t.viajantes)}" placeholder="Ex.: 4 viajantes"></label>
     <label>Pasta no Drive (link)<input type="url" name="pasta" id="f-tpasta" value="${esc(t.pasta)}"></label>
-    <label>Anotações<textarea name="notas" id="f-tnot">${esc(t.notas)}</textarea></label>${acts(!!id)}`,
+    <label>Anotações<textarea name="notas" id="f-tnot">${esc(t.notas)}</textarea></label>
+    <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" name="grupo" ${t.grupo?'checked':''}> Viagem em grupo (dividir os custos com outras pessoas)</label>${acts(!!id)}`,
   async(b,fd)=>{
     const ref=id?S.db.collection('viagens').doc(id):S.db.collection('viagens').doc();
     if(b==='delete'){await ref.delete();if(S.cur===id)S.cur=null;return}
     const data={nome:val(fd,'nome'),inicio:val(fd,'inicio'),fim:val(fd,'fim'),viajantes:val(fd,'viajantes'),pasta:val(fd,'pasta'),notas:val(fd,'notas')};
     if(data.inicio!==t.inicio||data.fim!==t.fim)data.aprox='';
+    data.grupo=!!fd.get('grupo');const novoGrupo=data.grupo&&!t.grupo;
     if(id)await ref.update(data);else{await ref.set(data);pickTrip(ref.id)}
+    if(novoGrupo){S.tab='grupo';try{localStorage.setItem('cv.tab','grupo')}catch(e){}if(!gPart(t).length)setTimeout(partForm,350)}
   });
 }
+
+/* ---------- viagem em grupo: dividir custos, como o Splitwise (27/12/2026) ---------- */
+const GDIV={iguais:'Partes iguais',cotas:'Por cotas',exato:'Valores exatos',pct:'Porcentagem'};
+const GMOE=['BRL','USD','CAD','EUR','GBP','ARS','CLP'];
+const r2=v=>Math.round((+v||0)*100)/100;
+const gBRL=v=>money(r2(v),'BRL');
+function gPart(t){let p=t&&t.participantes;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p=[]}}return Array.isArray(p)?p.filter(x=>x&&x.id):[]}
+function gNome(t,id){const p=gPart(t).find(x=>x.id===id);return p?p.nome:'(removido)'}
+function gCambio(d){return d.moeda&&d.moeda!=='BRL'?(+d.cambio||DEF_RATE[d.moeda]||1):1}
+function gPagos(d){const pg=d.pagadores;if(!pg)return{};if(typeof pg==='string')return{[pg]:+d.valor||0};return pg}
+/* parte de cada participante, na moeda da despesa */
+function gShares(t,d){const ps=gPart(t),V=+d.valor||0,pt=d.partes||{},m=d.divisao||'iguais';
+  const ids=ps.map(p=>p.id).filter(id=>pt[id]!=null&&pt[id]!==''&&pt[id]!==false);const out={};if(!V||!ids.length)return out;
+  if(m==='exato'){ids.forEach(id=>out[id]=+pt[id]||0);return out}
+  const w=id=>m==='iguais'?1:(+pt[id]||0);const tot=ids.reduce((s,id)=>s+w(id),0);if(!tot)return out;ids.forEach(id=>out[id]=V*w(id)/tot);return out}
+function gSaldos(t){const S0={};gPart(t).forEach(p=>S0[p.id]={pagou:0,deve:0,acerto:0});let total=0;
+  S.desp.filter(d=>d.tripId===t.id).forEach(d=>{const c=gCambio(d);total+=(+d.valor||0)*c;
+    Object.entries(gPagos(d)).forEach(([id,v])=>{if(S0[id])S0[id].pagou+=(+v||0)*c});
+    Object.entries(gShares(t,d)).forEach(([id,v])=>{if(S0[id])S0[id].deve+=v*c})});
+  S.acer.filter(a=>a.tripId===t.id).forEach(a=>{const v=+a.valor||0;if(S0[a.de])S0[a.de].acerto+=v;if(S0[a.para])S0[a.para].acerto-=v});
+  Object.values(S0).forEach(o=>o.saldo=r2(o.pagou-o.deve+o.acerto));
+  /* arredondamento: a soma dos saldos tem de dar zero; o centavo que sobra fica com o maior saldo */
+  const os=Object.values(S0);const dif=r2(os.reduce((a,o)=>a+o.saldo,0));if(os.length&&dif&&Math.abs(dif)<0.05){const m=os.reduce((a,o)=>Math.abs(o.saldo)>Math.abs(a.saldo)?o:a);m.saldo=r2(m.saldo-dif)}
+  return{S0,total}}
+/* menor número de transferências para zerar os saldos */
+function gAcertar(S0){const cr=[],db=[];Object.entries(S0).forEach(([id,o])=>{const c=Math.round(o.saldo*100);if(c>0)cr.push([id,c]);else if(c<0)db.push([id,-c])});
+  cr.sort((a,b)=>b[1]-a[1]);db.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const v=Math.min(db[i][1],cr[j][1]);if(v>0)out.push({de:db[i][0],para:cr[j][0],valor:v/100});db[i][1]-=v;cr[j][1]-=v;if(!db[i][1])i++;if(!cr[j][1])j++}
+  return out}
+const GICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.4c2.6-.2 4.6 1.5 5.2 4.6"/></svg>';
+function viewGrupo(t){
+  const ps=gPart(t);const{S0,total}=gSaldos(t);const ac=gAcertar(S0);
+  const ds=S.desp.filter(d=>d.tripId===t.id).sort((a,b)=>((b.data||'')+(b.criado||'')).localeCompare((a.data||'')+(a.criado||'')));
+  const as=S.acer.filter(a=>a.tripId===t.id).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  if(!ps.length)return `<div class="panel grupo"><div class="toolbar"><h2>Viagem em grupo</h2></div><div class="empty" style="padding:22px">Cadastre quem divide os custos desta viagem (pessoas ou famílias).<div style="margin-top:12px"><button class="btn primary" onclick="partForm()">Cadastrar participantes</button></div></div></div>`;
+  const mx=Math.max(1,...Object.values(S0).map(o=>Math.abs(o.saldo)));
+  return `<div class="panel grupo">
+    <div class="toolbar"><h2>Viagem em grupo</h2><div class="gbtns"><button class="btn small" onclick="partForm()">Participantes</button><button class="btn small" onclick="gDaResLista()">+ Da reserva</button><button class="btn small primary" onclick="despForm()">+ Despesa</button></div></div>
+    <div class="gtot"><div><div class="eyebrow">Total gasto pelo grupo</div><div class="v">${gBRL(total)}</div></div><div><div class="eyebrow">Despesas</div><div class="v">${ds.length}</div></div><div><div class="eyebrow">Participantes</div><div class="v">${ps.length}</div></div></div>
+    <div class="eyebrow" style="margin:16px 0 6px">Saldo de cada um</div>
+    <div class="gsal">${ps.map(p=>{const o=S0[p.id];const s=o.saldo;const cls=s>0.009?'pos':s<-0.009?'neg':'zero';
+      return `<div class="gp ${cls}"><div class="gpn"><b>${esc(p.nome)}</b>${+p.cotas>1?`<span class="muted"> · ${+p.cotas} pessoas</span>`:''}</div>
+      <div class="gpk"><span>Pagou <b>${gBRL(o.pagou)}</b></span><span>Parte <b>${gBRL(o.deve)}</b></span>${o.acerto<-0.009?`<span>Recebeu <b>${gBRL(-o.acerto)}</b></span>`:o.acerto>0.009?`<span>Repassou <b>${gBRL(o.acerto)}</b></span>`:''}</div>
+      <div class="gbar"><i style="width:${Math.round(Math.abs(s)/mx*100)}%"></i></div>
+      <div class="gps">${cls==='pos'?'Tem a receber '+gBRL(s):cls==='neg'?'Deve '+gBRL(-s):'Quitado'}</div></div>`}).join('')}</div>
+    <div class="eyebrow" style="margin:18px 0 6px">Como acertar</div>
+    ${ac.length?`<ul class="gac">${ac.map(a=>`<li><span><b>${esc(gNome(t,a.de))}</b> paga <b class="gv">${gBRL(a.valor)}</b> a <b>${esc(gNome(t,a.para))}</b></span><button class="btn small" onclick="acertoForm(null,{de:'${a.de}',para:'${a.para}',valor:${a.valor}})">Registrar pagamento</button></li>`).join('')}</ul>`
+      :`<div class="gok">${ds.length?'Tudo acertado. Ninguém deve nada.':'Ainda não há despesas lançadas.'}</div>`}
+    <div class="gbtns" style="margin-top:10px"><button class="btn small" onclick="gResumo()">Compartilhar resumo</button><button class="btn small" onclick="acertoForm()">+ Acerto avulso</button></div>
+    <div class="eyebrow" style="margin:20px 0 6px">Despesas</div>
+    ${ds.length?`<div class="glist">${ds.map(d=>{const pg=Object.keys(gPagos(d)).filter(k=>+gPagos(d)[k]);const c=gCambio(d);const r=d.reservaId&&S.res.find(x=>x.id===d.reservaId);
+      return `<button class="gd" onclick="despForm('${d.id}')"><span class="gdd">${d.data?fmtShort(d.data):'—'}</span><span class="gdx"><b>${esc(d.titulo||'Despesa')}</b><span class="muted">${pg.length>1?'vários pagaram':pg.length?esc(gNome(t,pg[0]))+' pagou':'sem pagador'} · ${esc(GDIV[d.divisao]||GDIV.iguais)}${r?' · reserva':''}</span></span><span class="gdv"><b>${money(d.valor,d.moeda||'BRL')}</b>${(d.moeda||'BRL')!=='BRL'?`<span class="muted">≈ ${gBRL((+d.valor||0)*c)}</span>`:''}</span></button>`}).join('')}</div>`
+      :'<div class="empty" style="padding:18px">Nenhuma despesa ainda. Lance o que cada um pagou: reservas, passeios, mercado, jantares.</div>'}
+    ${as.length?`<div class="eyebrow" style="margin:20px 0 6px">Acertos registrados</div><div class="glist">${as.map(a=>`<button class="gd" onclick="acertoForm('${a.id}')"><span class="gdd">${a.data?fmtShort(a.data):'—'}</span><span class="gdx"><b>${esc(gNome(t,a.de))} → ${esc(gNome(t,a.para))}</b>${a.notas?`<span class="muted">${esc(a.notas)}</span>`:''}</span><span class="gdv"><b>${gBRL(a.valor)}</b></span></button>`).join('')}</div>`:''}
+  </div>`;
+}
+function partForm(){const t=S.trips.find(x=>x.id===S.cur);if(!t)return;let ps=gPart(t);if(!ps.length)ps=[{id:'',nome:'Casagrande',cotas:3},{id:'',nome:'',cotas:1}];
+  const row=(p)=>`<div class="gprow"><input type="hidden" name="pid" value="${esc(p.id||'')}"><input type="text" name="pnome" value="${esc(p.nome||'')}" placeholder="Nome ou família" aria-label="Nome"><input type="number" name="pcotas" min="1" step="1" value="${+p.cotas||1}" aria-label="Pessoas"><button type="button" class="btn ghost small danger" onclick="this.parentNode.remove()" aria-label="Remover">✕</button></div>`;
+  window.__gRow=row;
+  openDlg(`<h2>Participantes</h2><p class="muted" style="margin:0;font-size:13px">Cada linha é uma pessoa ou uma família. "Pessoas" é o número de cotas usado na divisão "Por cotas" (uma família de 3 paga 3 partes).</p>
+    <div class="gphd"><span>Nome</span><span>Pessoas</span><span></span></div><div id="gprows">${ps.map(row).join('')}</div>
+    <div><button type="button" class="btn small" onclick="document.getElementById('gprows').insertAdjacentHTML('beforeend',__gRow({}))">+ Participante</button></div>${acts(false)}`,
+  async(b,fd)=>{const ids=fd.getAll('pid'),ns=fd.getAll('pnome'),cs=fd.getAll('pcotas');const out=[];
+    ns.forEach((n,i)=>{n=String(n).trim();if(!n)return;out.push({id:ids[i]||('p'+Date.now().toString(36)+i),nome:n,cotas:Math.max(1,parseInt(cs[i])||1)})});
+    if(!out.length)throw new Error('cadastre pelo menos um participante');
+    const usados=new Set();S.desp.filter(d=>d.tripId===t.id).forEach(d=>{Object.keys(gPagos(d)).forEach(k=>usados.add(k));Object.keys(d.partes||{}).forEach(k=>usados.add(k))});S.acer.filter(a=>a.tripId===t.id).forEach(a=>{usados.add(a.de);usados.add(a.para)});
+    const fora=gPart(t).filter(p=>usados.has(p.id)&&!out.some(o=>o.id===p.id));if(fora.length)throw new Error(fora.map(p=>p.nome).join(', ')+' tem despesas ou acertos lançados. Edite-os antes de remover.');
+    await S.db.collection('viagens').doc(t.id).update({grupo:true,participantes:out})})}
+function despForm(id,pre){const t=S.trips.find(x=>x.id===S.cur);if(!t)return;const ps=gPart(t);if(!ps.length){partForm();return}
+  const d=id?(S.desp.find(x=>x.id===id)||{}):{data:iso(new Date()),moeda:'BRL',divisao:'iguais',...(pre||{})};
+  const pg=gPagos(d),pgIds=Object.keys(pg).filter(k=>+pg[k]);const varios=pgIds.length>1;const pt=d.partes||(id?{}:Object.fromEntries(ps.map(p=>[p.id,1])));
+  const moe=GMOE.includes(d.moeda||'BRL')?GMOE:[...GMOE,d.moeda];const div=d.divisao||'iguais';
+  openDlg(`<h2>${id?'Editar despesa':'Nova despesa'}</h2>
+    <label>Descrição<input type="text" name="titulo" required value="${esc(d.titulo||'')}" placeholder="Ex.: Casa em Milagres, jantar, mercado"></label>
+    <div class="grid2"><label>Valor<input type="number" name="valor" step="0.01" min="0" required value="${d.valor??''}" inputmode="decimal"></label><label>Moeda<select name="moeda">${moe.map(m=>`<option${m===(d.moeda||'BRL')?' selected':''}>${m}</option>`).join('')}</select></label></div>
+    <div class="grid2"><label>Data<input type="date" name="data" value="${esc(d.data||'')}"></label><label class="gcamb" ${(d.moeda||'BRL')==='BRL'?'hidden':''}><span>Cotação (R$ por 1 <span class="gmo">${esc(d.moeda||'')}</span>)</span><input type="number" name="cambio" step="0.0001" min="0" value="${(d.moeda||'BRL')!=='BRL'?(+d.cambio||DEF_RATE[d.moeda]||''):''}"></label></div>
+    <label>Quem pagou<select name="pagou">${ps.map(p=>`<option value="${p.id}"${!varios&&pgIds[0]===p.id?' selected':''}>${esc(p.nome)}</option>`).join('')}<option value="__v"${varios?' selected':''}>Mais de um pagou…</option></select></label>
+    <div class="gpgs" ${varios?'':'hidden'}>${ps.map(p=>`<label class="gline"><span>${esc(p.nome)} pagou</span><input type="number" name="pg_${p.id}" step="0.01" min="0" value="${varios&&+pg[p.id]?+pg[p.id]:''}"></label>`).join('')}</div>
+    <label>Como dividir<select name="divisao">${Object.entries(GDIV).map(([k,l])=>`<option value="${k}"${k===div?' selected':''}>${l}</option>`).join('')}</select></label>
+    <div class="gparts">${ps.map(p=>{const on=pt[p.id]!=null&&pt[p.id]!==''&&pt[p.id]!==false;return `<div class="gline"><label class="gchk"><input type="checkbox" name="inc_${p.id}"${on?' checked':''}> ${esc(p.nome)}</label><input type="number" name="pt_${p.id}" step="0.01" min="0" data-cotas="${+p.cotas||1}" value="${on&&div!=='iguais'?+pt[p.id]:''}" ${div==='iguais'?'hidden':''}><span class="gsh muted"></span></div>`}).join('')}</div>
+    <p class="gprev muted"></p>
+    <label>Anotações<textarea name="notas">${esc(d.notas||'')}</textarea></label>
+    <input type="hidden" name="reservaId" value="${esc(d.reservaId||'')}">${acts(!!id)}`,
+  async(b,fd)=>{const ref=id?S.db.collection('despesas').doc(id):S.db.collection('despesas').doc();
+    if(b==='delete'){await ref.delete();return}
+    const g=gLeForm(ps,fd);if(g.erro)throw new Error(g.erro);
+    const data={tripId:t.id,titulo:val(fd,'titulo'),data:val(fd,'data'),valor:g.valor,moeda:g.moeda,cambio:g.moeda==='BRL'?1:g.cambio,pagadores:g.pagadores,divisao:g.divisao,partes:g.partes,notas:val(fd,'notas'),reservaId:val(fd,'reservaId')};
+    if(id)await ref.update(data);else await ref.set({...data,criado:new Date().toISOString(),por:window.__QUEM||''})});
+  gSync();}
+function gLeForm(ps,fd){const valor=r2(val(fd,'valor').replace(',','.'));const moeda=val(fd,'moeda')||'BRL';const cambio=+val(fd,'cambio')||DEF_RATE[moeda]||1;const divisao=val(fd,'divisao')||'iguais';
+  if(!(valor>0))return{erro:'informe o valor'};
+  let pagadores={};const pq=val(fd,'pagou');
+  if(pq==='__v'){ps.forEach(p=>{const v=r2(val(fd,'pg_'+p.id));if(v>0)pagadores[p.id]=v});const s=Object.values(pagadores).reduce((a,b)=>a+b,0);if(Math.abs(s-valor)>0.01)return{erro:`o que cada um pagou soma ${money(s,moeda)}, mas a despesa é de ${money(valor,moeda)}`}}
+  else pagadores[pq]=valor;
+  const partes={};ps.forEach(p=>{if(fd.get('inc_'+p.id))partes[p.id]=divisao==='iguais'?1:r2(val(fd,'pt_'+p.id))});
+  const ids=Object.keys(partes);if(!ids.length)return{erro:'marque quem participa da divisão'};
+  if(divisao!=='iguais'&&ids.some(k=>!(partes[k]>0)))return{erro:'preencha o valor de cada participante marcado'};
+  const soma=ids.reduce((a,k)=>a+partes[k],0);
+  if(divisao==='exato'&&Math.abs(soma-valor)>0.01)return{erro:`os valores somam ${money(soma,moeda)}, mas a despesa é de ${money(valor,moeda)}`};
+  if(divisao==='pct'&&Math.abs(soma-100)>0.05)return{erro:`as porcentagens somam ${String(r2(soma)).replace('.',',')}%, precisam dar 100%`};
+  return{valor,moeda,cambio,divisao,pagadores,partes}}
+function gSync(ev){if(!dform.querySelector('.gparts'))return;const f=dform;const tg=ev&&ev.target;const t=S.trips.find(x=>x.id===S.cur);const ps=gPart(t);
+  const moeda=f.moeda.value;const cb=f.querySelector('.gcamb');cb.hidden=moeda==='BRL';f.querySelector('.gmo').textContent=moeda;if(tg===f.moeda&&moeda!=='BRL')f.cambio.value=DEF_RATE[moeda]||'';
+  f.querySelector('.gpgs').hidden=f.pagou.value!=='__v';
+  const div=f.divisao.value;const V=+f.valor.value||0;const marc=ps.filter(p=>f['inc_'+p.id].checked);
+  ps.forEach(p=>{const i=f['pt_'+p.id];const on=f['inc_'+p.id].checked;i.hidden=div==='iguais'||!on;
+    if(tg===f.divisao||(tg===f['inc_'+p.id]&&on&&!i.value)){if(!on)i.value='';else if(div==='cotas')i.value=i.dataset.cotas;else if(div==='pct')i.value=marc.length?r2(100/marc.length):'';else if(div==='exato')i.value=marc.length&&V?r2(V/marc.length):''}
+    i.placeholder=div==='pct'?'%':div==='cotas'?'cotas':'valor'});
+  const fd=new FormData(f);const g=gLeForm(ps,fd);const c=moeda==='BRL'?1:(+f.cambio.value||1);
+  let sh={};if(!g.erro)sh=gShares(t,{valor:g.valor,divisao:g.divisao,partes:g.partes});
+  ps.forEach(p=>{const el=f['inc_'+p.id].closest('.gline').querySelector('.gsh');el.textContent=sh[p.id]!=null?money(r2(sh[p.id]),moeda):''});
+  f.querySelector('.gprev').textContent=g.erro&&V?'Falta: '+g.erro+'.':V&&moeda!=='BRL'?'Em reais: '+gBRL(V*c)+'.':''}
+dform.addEventListener('input',gSync);dform.addEventListener('change',gSync);
+function acertoForm(id,pre){const t=S.trips.find(x=>x.id===S.cur);if(!t)return;const ps=gPart(t);if(ps.length<2){partForm();return}
+  const a=id?(S.acer.find(x=>x.id===id)||{}):{data:iso(new Date()),...(pre||{})};
+  const sel=(n,v)=>`<select name="${n}">${ps.map(p=>`<option value="${p.id}"${p.id===v?' selected':''}>${esc(p.nome)}</option>`).join('')}</select>`;
+  openDlg(`<h2>${id?'Editar acerto':'Registrar pagamento entre participantes'}</h2>
+    <div class="grid2"><label>Quem pagou${sel('de',a.de||ps[1].id)}</label><label>Para quem${sel('para',a.para||ps[0].id)}</label></div>
+    <div class="grid2"><label>Valor (R$)<input type="number" name="valor" step="0.01" min="0" required value="${a.valor??''}" inputmode="decimal"></label><label>Data<input type="date" name="data" value="${esc(a.data||'')}"></label></div>
+    <label>Anotações<input type="text" name="notas" value="${esc(a.notas||'')}" placeholder="Ex.: Pix"></label>${acts(!!id)}`,
+  async(b,fd)=>{const ref=id?S.db.collection('acertos').doc(id):S.db.collection('acertos').doc();if(b==='delete'){await ref.delete();return}
+    const data={tripId:t.id,de:val(fd,'de'),para:val(fd,'para'),valor:r2(val(fd,'valor')),data:val(fd,'data'),notas:val(fd,'notas')};
+    if(data.de===data.para)throw new Error('escolha duas pessoas diferentes');if(!(data.valor>0))throw new Error('informe o valor');
+    if(id)await ref.update(data);else await ref.set({...data,criado:new Date().toISOString(),por:window.__QUEM||''})})}
+function gDaResLista(){const t=S.trips.find(x=>x.id===S.cur);if(!t)return;const rs=S.res.filter(r=>r.tripId===t.id&&r.status!=='cancelada').sort((a,b)=>whenKey(a).localeCompare(whenKey(b)));
+  openDlg(`<h2>Lançar a partir de uma reserva</h2><p class="muted" style="margin:0;font-size:13px">Escolha a reserva; o valor e a moeda vêm preenchidos e você diz quem pagou e como dividir.</p>
+    <div class="glist">${rs.map(r=>{const ja=S.desp.some(d=>d.reservaId===r.id);const v=r.valor!=null&&r.valor!==''?money(r.valor,r.moeda||'BRL'):(+r.valorBRL?gBRL(r.valorBRL):'sem valor');
+      return `<button type="button" class="gd" onclick="gDaRes('${r.id}')"><span class="gdd">${r.inicio?fmtShort(r.inicio):'—'}</span><span class="gdx"><b>${esc(r.titulo||TYPE_LABEL[r.tipo]||'Reserva')}</b><span class="muted">${esc(TYPE_LABEL[r.tipo]||'')}${ja?' · já lançada':''}</span></span><span class="gdv"><b>${v}</b></span></button>`}).join('')||'<div class="empty" style="padding:18px">Esta viagem ainda não tem reservas.</div>'}</div>
+    <div class="formacts"><div></div><button class="btn" value="cancel" formnovalidate>Fechar</button></div>`,async()=>{})}
+function gDaRes(rid){const r=S.res.find(x=>x.id===rid);if(!r)return;const m=r.moeda||'BRL';const v=r.valor!=null&&r.valor!==''?+r.valor:(+r.valorBRL||'');
+  despForm(null,{titulo:r.titulo||TYPE_LABEL[r.tipo]||'Reserva',data:r.inicio||iso(new Date()),valor:v,moeda:r.valor!=null&&r.valor!==''?m:'BRL',cambio:m!=='BRL'&&+r.valorBRL&&+r.valor?r2(+r.valorBRL/+r.valor*1e4)/1e4:'',reservaId:r.id})}
+async function gResumo(){const t=S.trips.find(x=>x.id===S.cur);if(!t)return;const ps=gPart(t);const{S0,total}=gSaldos(t);const ac=gAcertar(S0);
+  const txt=[`Viagem em grupo · ${t.nome}`,`Total gasto: ${gBRL(total)}`,'',
+    'Por participante:',...ps.map(p=>{const o=S0[p.id];return `• ${p.nome}: pagou ${gBRL(o.pagou)}, parte ${gBRL(o.deve)}${o.acerto?', acertos '+gBRL(o.acerto):''} → ${o.saldo>0.009?'recebe '+gBRL(o.saldo):o.saldo<-0.009?'deve '+gBRL(-o.saldo):'quitado'}`}),'',
+    ac.length?'Para acertar:':'Tudo acertado.',...ac.map(a=>`• ${gNome(t,a.de)} paga ${gBRL(a.valor)} a ${gNome(t,a.para)}`)].join('\n');
+  try{if(navigator.share){await navigator.share({title:'Viagem em grupo · '+t.nome,text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  openDlg(`<h2>Resumo da viagem em grupo</h2><p class="muted" style="margin:0;font-size:13px">${ok?'Copiado. É só colar no WhatsApp.':'Selecione e copie o texto abaixo.'}</p><textarea readonly style="min-height:220px" onfocus="this.select()">${esc(txt)}</textarea><div class="formacts"><div></div><button class="btn" value="cancel" formnovalidate>Fechar</button></div>`,async()=>{})}
 
 /* ---------- documentação de entrada (para brasileiros; conferido em 18/11/2026) ---------- */
 const DOC_VERIF='18/11/2026';
@@ -2114,7 +2282,7 @@ render();
   let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
   if(!db){clearTimeout(timer);S.ready.t=1;render();return}
   S.db=db;
-  sub('viagens','trips','t');sub('reservas','res','r');sub('agenda','agenda','a');sub('tarefas','tasks','k');sub('avulsas','loose','l');sub('lugares','places','p');sub('problemas','probs','q');
+  sub('viagens','trips','t');sub('reservas','res','r');sub('agenda','agenda','a');sub('tarefas','tasks','k');sub('avulsas','loose','l');sub('lugares','places','p');sub('problemas','probs','q');sub('despesas','desp','d');sub('acertos','acer','e');
 })();
 /* ---------- abertura ---------- */
 const ABT={t0:performance.now(),feito:false};
