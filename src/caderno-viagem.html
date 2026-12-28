@@ -329,6 +329,8 @@ button{cursor:pointer}
 .ticket a:hover{text-decoration:underline}
 @media (max-width:520px){.ticket{grid-template-columns:1fr}.ticket .stub{border-left:0;border-top:2px dashed var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}}
 .tab[data-k=problemas]{margin-left:auto;white-space:nowrap}.tprob{display:inline-flex;vertical-align:-2px;margin-right:6px;color:#E5484D}.tprob svg{width:16px;height:16px}
+/* pago parcialmente */
+.parcinfo{display:block;font-size:12.5px;color:var(--warn);line-height:1.35;margin:2px 0 4px}.parcinfo b{font-weight:700}
 /* casa da família */
 .casaft{border:1px dashed var(--line);border-radius:10px;min-height:60px;display:grid;place-items:center;overflow:hidden}.casaft img{width:100%;max-height:220px;object-fit:cover;display:block}
 /* viagem em grupo */
@@ -469,7 +471,9 @@ const whenKey=r=>(r.inicio||'9999-99-99')+' '+hhmm(r.horaInicio);
 const DEF_RATE={BRL:1,USD:5.80,CAD:4.06,EUR:6.30,GBP:7.30};
 function tripRates(rs){const r={...DEF_RATE},acc={};rs.forEach(x=>{if(+x.valor&&+x.valorBRL&&x.moeda&&x.moeda!=='BRL'){acc[x.moeda]=acc[x.moeda]||[0,0];acc[x.moeda][0]+= +x.valor;acc[x.moeda][1]+= +x.valorBRL}});Object.entries(acc).forEach(([m,[v,b]])=>{if(v>0)r[m]=b/v});return r}
 function toBRL(x,rates){if(+x.valorBRL)return +x.valorBRL;if(x.valor==null||x.valor==='')return 0;const v=+String(x.valor).replace(',','.');return isNaN(v)?0:v*((rates||DEF_RATE)[x.moeda||'BRL']||0)}
-function alertas(r){if(!r||r.status==='cancelada')return [];if(typeof ehCasa==='function'&&ehCasa(r)&&!(+r.valor||+r.valorBRL))return [];const a=[];if(!['pago','gratis'].includes(r.pagamento))a.push((PAY[r.pagamento]||PAY.pendente)[0].toLowerCase());if(r.pagamento!=='gratis'&&!r.valorIncluso&&(r.valor==null||r.valor==='')&&!r.valorBRL)a.push('sem valor');return a}
+/* pago parcialmente: valorPago é o que já foi cobrado (na moeda da reserva); o resto se paga depois (ex.: no hotel) */
+function faltaPagar(r){if(!r||r.pagamento!=='parcial')return null;const v=+r.valor||0,pg=+r.valorPago||0;return v?Math.max(0,v-pg):null}
+function alertas(r){if(!r||r.status==='cancelada')return [];if(typeof ehCasa==='function'&&ehCasa(r)&&!(+r.valor||+r.valorBRL))return [];const a=[];if(r.pagamento==='parcial'){const f=faltaPagar(r);a.push('pago parcialmente'+(f!=null?' · falta '+money(f,r.moeda||'BRL'):''))}else if(!['pago','gratis'].includes(r.pagamento))a.push((PAY[r.pagamento]||PAY.pendente)[0].toLowerCase());if(r.pagamento!=='gratis'&&!r.valorIncluso&&(r.valor==null||r.valor==='')&&!r.valorBRL)a.push('sem valor');return a}
 function warnMini(id){const a=alertas(S.res.find(x=>x.id===id));return a.length?`<span class="warn" title="${esc(a.join(' · '))}">${WARN_SVG}</span>`:''}
 function tripAlerts(t){return S.res.filter(r=>r.tripId===t.id&&alertas(r).length).length}
 const TYPE_ORDER=['voo','hotel','carro','trem','transfer','passeio','restaurante','seguro','outro'];
@@ -501,7 +505,7 @@ const SUBICO=[
 const SUBTIPOS=['passeio','outro'];
 function subIco(k,txt){if(!SUBTIPOS.includes(k))return null;for(const part of String(txt||'').split('|~|')){const s=part.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,"'");for(let [key,label,re,svg] of SUBICO){if(!re.test(s))continue;if(svg==='WALK'){svg=SUBICO[SUBICO.length-1][3];key='caminhada'}return {key,label,svg:svg?svg.startsWith('<svg')?svg:`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`:ICON[key]};}}return null}
 const badgeX=(k,txt,cls='k')=>{const s=subIco(k,txt);if(!s)return badge(k,cls);return `<span class="${cls} ty-${ICON[k]?k:'outro'}" title="${esc(s.label)}" aria-hidden="true">${s.svg}</span>`};
-const PAY={pago:['Pago','p-ok'],garantido:['Garantido no cartão','p-warn'],pagar_local:['Pagar no local','p-warn'],pendente:['Pagamento pendente','p-bad'],gratis:['Sem custo','p-idle']};
+const PAY={pago:['Pago','p-ok'],parcial:['Pago parcialmente','p-warn'],garantido:['Garantido no cartão','p-warn'],pagar_local:['Pagar no local','p-warn'],pendente:['Pagamento pendente','p-bad'],gratis:['Sem custo','p-idle']};
 const STATUS={confirmada:['Confirmada','p-ok'],pendente:['Aguardando confirmação','p-warn'],alterada:['Alterada','p-warn'],cancelada:['Cancelada','p-bad'],concluida:['Concluída','p-idle']};
 const tripDates=t=>!t.inicio?'':t.aprox==='ano'?t.inicio.slice(0,4):t.aprox==='mes'?MO[+t.inicio.slice(5,7)-1]+' '+t.inicio.slice(0,4):(t.inicio===t.fim?fmtShort(t.inicio)+' '+t.inicio.slice(0,4):`${fmtShort(t.inicio)} – ${fmtShort(t.fim)} ${(t.fim||'').slice(0,4)}`);
 const WD=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -538,8 +542,8 @@ function render(){renderHello();renderPins();if(!(S.lista&&S.view==='trip'))embe
   if(!t){app.innerHTML=`<div class="empty"><h2 style="color:var(--ink);margin-bottom:6px">Nenhuma viagem ainda</h2><p>Crie a primeira viagem e as reservas que chegarem no seu e-mail aparecem aqui.</p><button class="btn primary" onclick="tripForm()">Nova viagem ou evento</button></div>`;return}
   const rs=tripRes();
   const sums={};rs.filter(r=>r.status!=='cancelada'&&r.valor).forEach(r=>{sums[r.moeda||'BRL']=(sums[r.moeda||'BRL']||0)+ +r.valor});
-  const paid={};rs.filter(r=>r.status!=='cancelada'&&r.pagamento==='pago'&&r.valor).forEach(r=>{paid[r.moeda||'BRL']=(paid[r.moeda||'BRL']||0)+ +r.valor});
-  const open=rs.filter(r=>r.status!=='cancelada'&&['pagar_local','pendente','garantido'].includes(r.pagamento));
+  const paid={};rs.filter(r=>r.status!=='cancelada'&&r.pagamento==='pago'&&r.valor).forEach(r=>{paid[r.moeda||'BRL']=(paid[r.moeda||'BRL']||0)+ +r.valor});rs.filter(r=>r.status!=='cancelada'&&r.pagamento==='parcial'&&+r.valorPago).forEach(r=>{paid[r.moeda||'BRL']=(paid[r.moeda||'BRL']||0)+ +r.valorPago});
+  const open=rs.filter(r=>r.status!=='cancelada'&&['pagar_local','pendente','garantido','parcial'].includes(r.pagamento));
   const today=iso(new Date());
   const dl=rs.filter(r=>r.cancelarAte&&r.cancelarAte>=today&&r.status!=='cancelada').sort((a,b)=>a.cancelarAte.localeCompare(b.cancelarAte))[0];
   const cities=[],cityN=[];rs.filter(r=>r.tipo==='hotel'&&r.status!=='cancelada').sort((a,b)=>(a.inicio||'').localeCompare(b.inicio||'')).forEach(r=>{if(!r.cidade)return;const n=r.inicio&&r.fim?Math.max(0,Math.round((new Date(r.fim+'T12:00')-new Date(r.inicio+'T12:00'))/864e5)):0;if(cities[cities.length-1]!==r.cidade){cities.push(r.cidade);cityN.push(n)}else cityN[cityN.length-1]+=n});
@@ -1811,7 +1815,7 @@ function ticket(r,col,extra){
     <div class="stub">
       <div><div class="eyebrow">Confirmação</div><div class="mono">${esc(r.confirmacao||'—')}</div></div>
       <div><div class="amt">${money(r.valor,r.moeda)||(r.valorBRL?money(r.valorBRL,'BRL'):'—')}</div>${r.valorBRL&&r.valor&&r.moeda!=='BRL'?`<div class="amt-brl">≈ ${money(r.valorBRL,'BRL')} na Booking</div>`:''}</div>
-      <span class="pill ${p[1]}">${p[0]}</span>
+      <span class="pill ${p[1]}">${p[0]}</span>${r.pagamento==='parcial'&&faltaPagar(r)!=null?`<span class="parcinfo">Pago ${money(+r.valorPago||0,r.moeda||'BRL')} · falta <b>${money(faltaPagar(r),r.moeda||'BRL')}</b></span>`:''}
       <span class="pill ${s[1]}">${s[0]}</span>
       <button class="btn small" onclick="resForm('${r.id}','${col==='avulsas'?'avulsas':'reservas'}')">Editar</button>${gBotaoRes(r,col)}${ehCasa(r)?'<button class="btn small" onclick="casaForm()">Endereço e foto da casa</button>':''}
       ${extra||''}
@@ -1856,8 +1860,14 @@ function pickTrip(id){S.lista=false;S.view='trip';S.cur=id;S.filter='todos';try{
 function openRes(id){S.tab='reservas';S.filter='todos';render();setTimeout(()=>{const el=document.getElementById('r-'+id);if(el){el.scrollIntoView({block:'center'});el.style.borderColor='var(--accent)'}},30)}
 
 const dlg=$('#dlg'),dform=$('#dlgForm');let onSave=null;
-function openDlg(html,save){dform.innerHTML=html;onSave=save;horasSel(dform);dlg.showModal()}
+function openDlg(html,save){dform.innerHTML=html;onSave=save;horasSel(dform);dlg.showModal();if(typeof parcSync==='function')parcSync()}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='f-tipo'){const fs=document.getElementById('f-trechos');if(fs)fs.hidden=e.target.value!=='voo'}});
+/* pago parcialmente: mostra o valor já pago e quanto falta */
+function parcSync(e){const pg=document.getElementById('f-pag'),box=document.getElementById('f-parc');if(!pg||!box)return;const on=pg.value==='parcial';box.hidden=!on;
+  const vi=document.getElementById('f-val'),vp=document.getElementById('f-vpg'),fa=document.getElementById('f-falta');const V=vi?+vi.value||0:0;
+  if(on&&e&&e.target===pg&&vp&&!vp.value&&V)vp.value=Math.round(V*50)/100;
+  const mo=(document.getElementById('f-moe')||{}).value||'BRL';if(fa)fa.value=V?money(Math.max(0,V-(+vp.value||0)),mo):''}
+document.addEventListener('change',parcSync);document.addEventListener('input',e=>{if(e.target&&['f-val','f-vpg'].includes(e.target.id))parcSync(e)});
 /* troca o relógio do celular (botões cortados no Android) por duas listas: hora e minuto */
 function horasSel(root){
   root.querySelectorAll('input[type=time]').forEach(inp=>{
@@ -2056,7 +2066,7 @@ function acertoForm(id,pre){const t=S.trips.find(x=>x.id===S.cur);if(!t)return;c
 function gFora(t,pend){return S.res.filter(r=>r.tripId===t.id&&r.status!=='cancelada'&&r.pagamento!=='gratis'&&(+r.valor||+r.valorBRL)&&(pend?!gPaga(r):gPaga(r))&&(pend||!S.desp.some(d=>d.reservaId===r.id))).sort((a,b)=>whenKey(a).localeCompare(whenKey(b)))}
 function gPendHtml(t){const rs=gFora(t,true);if(!rs.length)return '';const tot=rs.reduce((a,r)=>a+toBRL(r,tripRates(S.res.filter(x=>x.tripId===t.id))),0);
   return `<div class="gfora gpend"><div class="gfh"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.3 1.5"/></svg><div><b>${rs.length===1?'1 reserva aguardando pagamento':rs.length+' reservas aguardando pagamento'}</b><span class="muted"> · ${gBRL(tot)}</span><div class="muted" style="font-size:12.5px">Ainda não entram na divisão. Quando alguém pagar, toque em "Registrar pagamento" e diga quem pagou.</div></div></div>
-  <div class="glist">${rs.map(r=>`<div class="gd gdr"><span class="gdd">${r.inicio?fmtShort(r.inicio):'—'}</span><span class="gdx"><b>${esc(r.titulo||TYPE_LABEL[r.tipo]||'Reserva')}</b><span class="muted">${esc((PAY[r.pagamento]||PAY.pendente)[0])}</span></span><span class="gdv"><b>${r.valor!=null&&r.valor!==''?money(r.valor,r.moeda||'BRL'):gBRL(r.valorBRL)}</b></span><button class="btn small gdbt" onclick="gDaRes('${r.id}')">Registrar pagamento</button></div>`).join('')}</div></div>`}
+  <div class="glist">${rs.map(r=>`<div class="gd gdr"><span class="gdd">${r.inicio?fmtShort(r.inicio):'—'}</span><span class="gdx"><b>${esc(r.titulo||TYPE_LABEL[r.tipo]||'Reserva')}</b><span class="muted">${esc((PAY[r.pagamento]||PAY.pendente)[0])}${r.pagamento==='parcial'&&faltaPagar(r)!=null?' · falta '+money(faltaPagar(r),r.moeda||'BRL'):''}</span></span><span class="gdv"><b>${r.valor!=null&&r.valor!==''?money(r.valor,r.moeda||'BRL'):gBRL(r.valorBRL)}</b></span><button class="btn small gdbt" onclick="gDaRes('${r.id}')">Registrar pagamento</button></div>`).join('')}</div></div>`}
 function gForaHtml(t){const rs=gFora(t);if(!rs.length)return gPendHtml(t);const tot=rs.reduce((a,r)=>a+toBRL(r,tripRates(S.res.filter(x=>x.tripId===t.id))),0);
   return `<div class="gfora"><div class="gfh">${WARN_SVG}<div><b>${rs.length===1?'1 reserva ainda fora da divisão':rs.length+' reservas ainda fora da divisão'}</b><span class="muted"> · ${gBRL(tot)}</span><div class="muted" style="font-size:12.5px">Já foram pagas. Toque em "Dividir" e diga quem pagou e como dividir.</div></div></div>
   <div class="glist">${rs.map(r=>`<div class="gd gdr"><span class="gdd">${r.inicio?fmtShort(r.inicio):'—'}</span><span class="gdx"><b>${esc(r.titulo||TYPE_LABEL[r.tipo]||'Reserva')}</b><span class="muted">${esc(TYPE_LABEL[r.tipo]||'')}</span></span><span class="gdv"><b>${r.valor!=null&&r.valor!==''?money(r.valor,r.moeda||'BRL'):gBRL(r.valorBRL)}</b><button class="btn small primary" style="margin-top:6px" onclick="gDaRes('${r.id}')">Dividir</button></span></div>`).join('')}</div></div>`+gPendHtml(t)}
@@ -2317,6 +2327,7 @@ function resForm(id,col){
     <div class="grid2"><label>Valor<input type="number" step="0.01" name="valor" id="f-val" value="${esc(r.valor)}"></label><label>Moeda<select name="moeda" id="f-moe">${opt({BRL:'BRL',USD:'USD',CAD:'CAD',EUR:'EUR',GBP:'GBP'},r.moeda)}</select></label></div>
     <label>Valor em reais (R$)<input type="number" step="0.01" name="valorBRL" id="f-vbrl" value="${esc(r.valorBRL)}"></label>
     <div class="grid2"><label>Pagamento<select name="pagamento" id="f-pag">${opt(PAY,r.pagamento)}</select></label><label>Situação<select name="status" id="f-sta">${opt(STATUS,r.status)}</select></label></div>
+    <div class="grid2" id="f-parc" ${r.pagamento==='parcial'?'':'hidden'}><label>Valor já pago<input type="number" step="0.01" min="0" name="valorPago" id="f-vpg" value="${r.valorPago??''}" inputmode="decimal"></label><label>Falta pagar<input type="text" id="f-falta" readonly tabindex="-1" value=""></label></div>
     <label>Cancelamento grátis até<input type="date" name="cancelarAte" id="f-can" value="${esc(r.cancelarAte)}"></label>
     <div class="grid2"><label>Comprovante (link)<input type="url" name="compUrl" id="f-curl" value="${esc(c.url)}"></label><label>Nome do comprovante<input type="text" name="compRot" id="f-crot" value="${esc(c.rotulo)}" placeholder="Confirmação, recibo…"></label></div>
     <label>Observações<textarea name="notas" id="f-not">${esc(r.notas)}</textarea></label>${acts(!!id)}`,
@@ -2327,7 +2338,7 @@ function resForm(id,col){
     if(u){comps[0]={url:u,rotulo:val(fd,'compRot')||'Comprovante'}}else comps.splice(0,1);
     const v=val(fd,'valor');
     const trs=data_trechos();
-    const data={trechos:val(fd,'tipo')==='voo'&&trs.length?JSON.stringify(trs):'',tripId:col==='avulsas'?null:(r.tripId||S.cur),tipo:val(fd,'tipo'),fornecedor:val(fd,'fornecedor'),titulo:val(fd,'titulo'),cidade:val(fd,'cidade'),confirmacao:val(fd,'confirmacao'),inicio:val(fd,'inicio'),horaInicio:val(fd,'horaInicio'),fim:val(fd,'fim'),horaFim:val(fd,'horaFim'),endereco:val(fd,'endereco'),detalhe:val(fd,'detalhe'),valor:v===''?null:+v,valorBRL:val(fd,'valorBRL')===''?null:+val(fd,'valorBRL'),moeda:val(fd,'moeda'),pagamento:val(fd,'pagamento'),status:val(fd,'status'),cancelarAte:val(fd,'cancelarAte'),comprovantes:comps,notas:val(fd,'notas')};
+    const data={trechos:val(fd,'tipo')==='voo'&&trs.length?JSON.stringify(trs):'',tripId:col==='avulsas'?null:(r.tripId||S.cur),tipo:val(fd,'tipo'),fornecedor:val(fd,'fornecedor'),titulo:val(fd,'titulo'),cidade:val(fd,'cidade'),confirmacao:val(fd,'confirmacao'),inicio:val(fd,'inicio'),horaInicio:val(fd,'horaInicio'),fim:val(fd,'fim'),horaFim:val(fd,'horaFim'),endereco:val(fd,'endereco'),detalhe:val(fd,'detalhe'),valor:v===''?null:+v,valorBRL:val(fd,'valorBRL')===''?null:+val(fd,'valorBRL'),moeda:val(fd,'moeda'),pagamento:val(fd,'pagamento'),valorPago:val(fd,'pagamento')==='parcial'&&val(fd,'valorPago')!==''?+val(fd,'valorPago'):null,status:val(fd,'status'),cancelarAte:val(fd,'cancelarAte'),comprovantes:comps,notas:val(fd,'notas')};
     const casa=ehCasa(data);if(casa)casaAplica(data);
     if(id)await ref.update(data);else await ref.set(data);
     if(casa&&casaFalta())setTimeout(()=>casaForm(),350);
