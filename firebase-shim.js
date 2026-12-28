@@ -103,7 +103,25 @@
     }
     return n;
   }
+  /* tripMatch: {nome, ini, fim, datasDaViagem} liga a gravação à viagem do app cujo nome contém "nome" e cujas datas
+     cruzam ini–fim (ou, se a viagem tiver data aproximada, o mesmo ano). Sem viagem achada, vai para as avulsas. */
+  let viagensCx = null;
+  const semAc = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  async function ligaViagem(o) {
+    const m = o.tripMatch || {}; delete o.tripMatch;
+    if (!viagensCx) { try { viagensCx = (await fs.collection(PFX + "viagens").get()).docs.map(d => ({ id: d.id, ...d.data() })); } catch { viagensCx = []; } }
+    const nm = semAc(m.nome), ini = m.ini || "", fim = m.fim || ini;
+    const cand = viagensCx.filter(v => semAc(v.nome).includes(nm));
+    const cruza = v => !ini || (!v.aprox && (v.inicio || "") <= fim && (v.fim || v.inicio || "") >= ini);
+    const mesmoAno = v => !ini || (v.inicio || "").slice(0, 4) === ini.slice(0, 4);
+    const v = cand.find(cruza) || cand.filter(mesmoAno).sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""))[0];
+    o.data = o.data || {};
+    if (!v) { o.col = "avulsas"; o.data.tripId = null; return; }
+    o.data.tripId = v.id;
+    if (m.datasDaViagem && v.inicio && !v.aprox) { o.data.inicio = v.inicio; o.data.fim = v.fim || v.inicio; }
+  }
   async function lerCaixa() {
+    viagensCx = null;
     const cfgRef = fs.collection(PFX + "config").doc("inbox");
     // a chave chega uma vez pelo link .../#chave=XXXX e fica guardada para a família
     const m = location.hash.match(/chave=([A-Za-z0-9_-]{20,})/);
@@ -118,7 +136,9 @@
     for (const it of novos) {
       try {
         const txt = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64u(it.iv) }, key, deB64u(it.ct)));
-        const o = JSON.parse(txt); const ref = fs.collection(PFX + o.col).doc(String(o.id));
+        const o = JSON.parse(txt);
+        if (o.tripMatch && o.op !== "delete") await ligaViagem(o);
+        const ref = fs.collection(PFX + o.col).doc(String(o.id));
         if (o.op === "delete") lote.delete(ref); else if (o.op === "update") lote.set(ref, enc(o.data || {}), { merge: true }); else lote.set(ref, enc(o.data || {}));
         feitos++; noLote++; maior = Math.max(maior, it.ts || 0);
         if (noLote >= 400) { await lote.commit(); lote = fs.batch(); noLote = 0; await cfgRef.set({ ts: maior }, { merge: true }); }
