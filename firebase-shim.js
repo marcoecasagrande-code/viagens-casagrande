@@ -28,7 +28,7 @@
   const docApi = ref => ({ id: ref.id,
     get: async () => { try { return snap(await ref.get()); } catch (e) { throw erro(e); } },
     set: async d => { try { await ref.set(enc(d)); } catch (e) { throw erro(e); } },
-    update: async d => { try { await ref.set(enc(d), { merge: true }); } catch (e) { throw erro(e); } },
+    update: async d => { try { const x = enc(d || {}); const ks = Object.keys(x); if (ks.length) await ref.set(x, { mergeFields: ks }); } catch (e) { throw erro(e); } }, /* troca cada campo inteiro (não mistura mapas antigos com os novos) */
     delete: async () => { try { await ref.delete(); } catch (e) { throw erro(e); } },
     onSnapshot: (fn, err) => ref.onSnapshot({ includeMetadataChanges: true }, s => fn(snap(s)), e => err && err(erro(e))) });
   const queryApi = (q, col) => ({
@@ -139,7 +139,7 @@
         const o = JSON.parse(txt);
         if (o.tripMatch && o.op !== "delete") await ligaViagem(o);
         const ref = fs.collection(PFX + o.col).doc(String(o.id));
-        if (o.op === "delete") lote.delete(ref); else if (o.op === "update") lote.set(ref, enc(o.data || {}), { merge: true }); else lote.set(ref, enc(o.data || {}));
+        if (o.op === "delete") lote.delete(ref); else if (o.op === "update") { const x = enc(o.data || {}); if (Object.keys(x).length) lote.set(ref, x, { mergeFields: Object.keys(x) }); } else lote.set(ref, enc(o.data || {}));
         feitos++; noLote++; maior = Math.max(maior, it.ts || 0);
         if (noLote >= 400) { await lote.commit(); lote = fs.batch(); noLote = 0; await cfgRef.set({ ts: maior }, { merge: true }); }
       } catch (e) { maior = Math.max(maior, it.ts || 0); }

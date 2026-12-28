@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Viagens e Eventos Casagrande</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-ver" content="viagens-v14"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="app-ver" content="viagens-v16"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viagens"><meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -341,6 +341,8 @@ button{cursor:pointer}
 @media (max-width:520px){.ticket{grid-template-columns:1fr}.ticket .stub{border-left:0;border-top:2px dashed var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}}
 .tab[data-k=problemas]{margin-left:auto;white-space:nowrap}.tprob{display:inline-flex;vertical-align:-2px;margin-right:6px;color:#E5484D}.tprob svg{width:16px;height:16px}
 /* viagem em grupo */
+.gfora.gerr{border-color:var(--bad);background:var(--bad-soft)}.gfora.gerr .gfh{margin:0}.gfora.gerr .gfh svg{color:var(--bad)}
+.gd.gbad{border-color:var(--bad)}.gpb{font-size:12.5px;color:var(--bad);font-weight:600;white-space:normal}
 .gfora{border:1px solid var(--warn);background:var(--warn-soft);border-radius:12px;padding:12px 14px;margin-top:14px}.gfh{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.gfh svg{flex:none;width:18px;height:18px;color:var(--warn);margin-top:2px}
 .gdr{cursor:default}.gdr:hover{border-color:var(--line)}
 
@@ -1913,8 +1915,31 @@ function gShares(t,d){const ps=gPart(t),V=+d.valor||0,pt=d.partes||{},m=d.divisa
   const ids=ps.map(p=>p.id).filter(id=>pt[id]!=null&&pt[id]!==''&&pt[id]!==false);const out={};if(!V||!ids.length)return out;
   if(m==='exato'){ids.forEach(id=>out[id]=+pt[id]||0);return out}
   const w=id=>m==='iguais'?1:(+pt[id]||0);const tot=ids.reduce((s,id)=>s+w(id),0);if(!tot)return out;ids.forEach(id=>out[id]=V*w(id)/tot);return out}
+/* despesa ligada a uma reserva segue o valor da reserva: com um pagador só (e divisão que não seja por valores exatos)
+   o app atualiza sozinho; nos outros casos avisa para revisar. */
+const gSyncFeito=new Set();
+function gResValor(r){if(!r)return null;if(r.valor!=null&&r.valor!==''&&+r.valor)return{valor:+r.valor,moeda:r.moeda||'BRL',cambio:(r.moeda||'BRL')!=='BRL'&&+r.valorBRL?+r.valorBRL/+r.valor:null};if(+r.valorBRL)return{valor:+r.valorBRL,moeda:'BRL',cambio:1};return null}
+function gEf(d){if(!d.reservaId)return d;const r=S.res.find(x=>x.id===d.reservaId);if(!r)return {...d,_av:'a reserva ligada foi excluída'};
+  if(r.status==='cancelada')return {...d,_av:'a reserva ligada foi cancelada'};
+  const rv=gResValor(r);if(!rv)return d;const mesmo=Math.abs(rv.valor-(+d.valor||0))<0.005&&rv.moeda===(d.moeda||'BRL');if(mesmo)return d;
+  const pg=Object.keys(gPagos(d)).filter(k=>+gPagos(d)[k]);
+  if(pg.length<=1&&d.divisao!=='exato'){const camb=rv.moeda==='BRL'?1:(rv.cambio||+d.cambio||DEF_RATE[rv.moeda]||1);const n={valor:r2(rv.valor),moeda:rv.moeda,cambio:r2(camb*1e4)/1e4,pagadores:pg.length?{[pg[0]]:r2(rv.valor)}:{}};
+    const k=d.id+'|'+n.valor+n.moeda;if(S.db&&d.id&&!gSyncFeito.has(k)){gSyncFeito.add(k);S.db.collection('despesas').doc(d.id).update(n).catch(()=>{})}
+    return {...d,...n}}
+  return {...d,_av:`o valor da reserva mudou para ${money(rv.valor,rv.moeda)}`}}
+/* confere se a despesa fecha: pagadores e partes têm de somar o valor */
+function gProb(t,d){if(d._av)return d._av;const V=+d.valor||0,m=d.moeda||'BRL';const ids=new Set(gPart(t).map(p=>p.id));
+  const pg=Object.entries(gPagos(d)).filter(([k,v])=>+v);if(!pg.length)return 'falta dizer quem pagou';
+  if(pg.some(([k])=>!ids.has(k)))return 'quem pagou não está mais entre os participantes';
+  const sp=pg.reduce((a,[,v])=>a+(+v||0),0);if(Math.abs(sp-V)>0.01)return `quem pagou soma ${money(r2(sp),m)}, mas a despesa é de ${money(V,m)}`;
+  const pt=Object.entries(d.partes||{}).filter(([k,v])=>v!=null&&v!==''&&v!==false&&ids.has(k));if(!pt.length)return 'ninguém marcado na divisão';
+  const st=pt.reduce((a,[,v])=>a+(+v||0),0);
+  if(d.divisao==='exato'&&Math.abs(st-V)>0.01)return `as partes somam ${money(r2(st),m)}, mas a despesa é de ${money(V,m)}`;
+  if(d.divisao==='pct'&&Math.abs(st-100)>0.05)return `as porcentagens somam ${String(r2(st)).replace('.',',')}%`;
+  return ''}
+function gDesp(t){return S.desp.filter(d=>d.tripId===t.id).map(gEf)}
 function gSaldos(t){const S0={};gPart(t).forEach(p=>S0[p.id]={pagou:0,deve:0,acerto:0});let total=0;
-  S.desp.filter(d=>d.tripId===t.id).forEach(d=>{const c=gCambio(d);total+=(+d.valor||0)*c;
+  gDesp(t).forEach(d=>{const c=gCambio(d);total+=(+d.valor||0)*c;
     Object.entries(gPagos(d)).forEach(([id,v])=>{if(S0[id])S0[id].pagou+=(+v||0)*c});
     Object.entries(gShares(t,d)).forEach(([id,v])=>{if(S0[id])S0[id].deve+=v*c})});
   S.acer.filter(a=>a.tripId===t.id).forEach(a=>{const v=+a.valor||0;if(S0[a.de])S0[a.de].acerto+=v;if(S0[a.para])S0[a.para].acerto-=v});
@@ -1930,13 +1955,14 @@ function gAcertar(S0){const cr=[],db=[];Object.entries(S0).forEach(([id,o])=>{co
 const GICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.4c2.6-.2 4.6 1.5 5.2 4.6"/></svg>';
 function viewGrupo(t){
   const ps=gPart(t);const{S0,total}=gSaldos(t);const ac=gAcertar(S0);
-  const ds=S.desp.filter(d=>d.tripId===t.id).sort((a,b)=>((b.data||'')+(b.criado||'')).localeCompare((a.data||'')+(a.criado||'')));
+  const ds=gDesp(t).sort((a,b)=>((b.data||'')+(b.criado||'')).localeCompare((a.data||'')+(a.criado||'')));const nProb=ds.filter(d=>gProb(t,d)).length;
   const as=S.acer.filter(a=>a.tripId===t.id).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
   if(!ps.length)return `<div class="panel grupo"><div class="toolbar"><h2>Viagem em grupo</h2></div><div class="empty" style="padding:22px">Cadastre quem divide os custos desta viagem (pessoas ou famílias).<div style="margin-top:12px"><button class="btn primary" onclick="partForm()">Cadastrar participantes</button></div></div></div>`;
   const mx=Math.max(1,...Object.values(S0).map(o=>Math.abs(o.saldo)));
   return `<div class="panel grupo">
     <div class="toolbar"><h2>Viagem em grupo</h2><div class="gbtns"><button class="btn small" onclick="partForm()">Participantes</button><button class="btn small" onclick="gDaResLista()">+ Da reserva</button><button class="btn small primary" onclick="despForm()">+ Despesa</button></div></div>
     <div class="gtot"><div><div class="eyebrow">Total gasto pelo grupo</div><div class="v">${gBRL(total)}</div></div><div><div class="eyebrow">Despesas</div><div class="v">${ds.length}</div></div><div><div class="eyebrow">Participantes</div><div class="v">${ps.length}</div></div></div>
+    ${nProb?`<div class="gfora gerr"><div class="gfh">${WARN_SVG}<div><b>${nProb===1?'1 despesa precisa de revisão':nProb+' despesas precisam de revisão'}</b><div class="muted" style="font-size:12.5px">Os saldos só ficam certos depois de corrigir. Toque na despesa marcada em vermelho, lá embaixo.</div></div></div></div>`:''}
     ${gForaHtml(t)}
     <div class="eyebrow" style="margin:16px 0 6px">Saldo de cada um</div>
     <div class="gsal">${ps.map(p=>{const o=S0[p.id];const s=o.saldo;const cls=s>0.009?'pos':s<-0.009?'neg':'zero';
@@ -1945,12 +1971,12 @@ function viewGrupo(t){
       <div class="gbar"><i style="width:${Math.round(Math.abs(s)/mx*100)}%"></i></div>
       <div class="gps">${cls==='pos'?'Tem a receber '+gBRL(s):cls==='neg'?'Deve '+gBRL(-s):'Quitado'}</div></div>`}).join('')}</div>
     <div class="eyebrow" style="margin:18px 0 6px">Como acertar</div>
-    ${ac.length?`<ul class="gac">${ac.map(a=>`<li><span><b>${esc(gNome(t,a.de))}</b> paga <b class="gv">${gBRL(a.valor)}</b> a <b>${esc(gNome(t,a.para))}</b></span><button class="btn small" onclick="acertoForm(null,{de:'${a.de}',para:'${a.para}',valor:${a.valor}})">Registrar pagamento</button></li>`).join('')}</ul>`
+    ${nProb?`<div class="gok">Corrija a despesa marcada em vermelho para ver como acertar.</div>`:ac.length?`<ul class="gac">${ac.map(a=>`<li><span><b>${esc(gNome(t,a.de))}</b> paga <b class="gv">${gBRL(a.valor)}</b> a <b>${esc(gNome(t,a.para))}</b></span><button class="btn small" onclick="acertoForm(null,{de:'${a.de}',para:'${a.para}',valor:${a.valor}})">Registrar pagamento</button></li>`).join('')}</ul>`
       :`<div class="gok">${ds.length?'Tudo acertado. Ninguém deve nada.':'Ainda não há despesas lançadas.'}</div>`}
     <div class="gbtns" style="margin-top:10px"><button class="btn small" onclick="gResumo()">Compartilhar resumo</button><button class="btn small" onclick="acertoForm()">+ Acerto avulso</button></div>
     <div class="eyebrow" style="margin:20px 0 6px">Despesas</div>
     ${ds.length?`<div class="glist">${ds.map(d=>{const pg=Object.keys(gPagos(d)).filter(k=>+gPagos(d)[k]);const c=gCambio(d);const r=d.reservaId&&S.res.find(x=>x.id===d.reservaId);
-      return `<button class="gd" onclick="despForm('${d.id}')"><span class="gdd">${d.data?fmtShort(d.data):'—'}</span><span class="gdx"><b>${esc(d.titulo||'Despesa')}</b><span class="muted">${pg.length>1?'vários pagaram':pg.length?esc(gNome(t,pg[0]))+' pagou':'sem pagador'} · ${esc(GDIV[d.divisao]||GDIV.iguais)}${r?' · reserva':''}</span></span><span class="gdv"><b>${money(d.valor,d.moeda||'BRL')}</b>${(d.moeda||'BRL')!=='BRL'?`<span class="muted">≈ ${gBRL((+d.valor||0)*c)}</span>`:''}</span></button>`}).join('')}</div>`
+      const pb=gProb(t,d);return `<button class="gd${pb?' gbad':''}" onclick="despForm('${d.id}')"><span class="gdd">${d.data?fmtShort(d.data):'—'}</span><span class="gdx"><b>${esc(d.titulo||'Despesa')}</b><span class="muted">${pg.length>1?'vários pagaram':pg.length?esc(gNome(t,pg[0]))+' pagou':'sem pagador'} · ${esc(GDIV[d.divisao]||GDIV.iguais)}${r?' · reserva':''}</span>${pb?`<span class="gpb">Revisar: ${esc(pb)}</span>`:''}</span><span class="gdv"><b>${money(d.valor,d.moeda||'BRL')}</b>${(d.moeda||'BRL')!=='BRL'?`<span class="muted">≈ ${gBRL((+d.valor||0)*c)}</span>`:''}</span></button>`}).join('')}</div>`
       :'<div class="empty" style="padding:18px">Nenhuma despesa ainda. Lance o que cada um pagou: reservas, passeios, mercado, jantares.</div>'}
     ${as.length?`<div class="eyebrow" style="margin:20px 0 6px">Acertos registrados</div><div class="glist">${as.map(a=>`<button class="gd" onclick="acertoForm('${a.id}')"><span class="gdd">${a.data?fmtShort(a.data):'—'}</span><span class="gdx"><b>${esc(gNome(t,a.de))} → ${esc(gNome(t,a.para))}</b>${a.notas?`<span class="muted">${esc(a.notas)}</span>`:''}</span><span class="gdv"><b>${gBRL(a.valor)}</b></span></button>`).join('')}</div>`:''}
   </div>`;
@@ -1968,7 +1994,7 @@ function partForm(){const t=S.trips.find(x=>x.id===S.cur);if(!t)return;let ps=gP
     const fora=gPart(t).filter(p=>usados.has(p.id)&&!out.some(o=>o.id===p.id));if(fora.length)throw new Error(fora.map(p=>p.nome).join(', ')+' tem despesas ou acertos lançados. Edite-os antes de remover.');
     await S.db.collection('viagens').doc(t.id).update({grupo:true,participantes:out})})}
 function despForm(id,pre){const t=S.trips.find(x=>x.id===S.cur);if(!t)return;const ps=gPart(t);if(!ps.length){partForm();return}
-  const d=id?(S.desp.find(x=>x.id===id)||{}):{data:iso(new Date()),moeda:'BRL',divisao:'iguais',...(pre||{})};
+  const d=id?gEf(S.desp.find(x=>x.id===id)||{}):{data:iso(new Date()),moeda:'BRL',divisao:'iguais',...(pre||{})};
   const pg=gPagos(d),pgIds=Object.keys(pg).filter(k=>+pg[k]);const varios=pgIds.length>1;const pt=d.partes||(id?{}:Object.fromEntries(ps.map(p=>[p.id,1])));
   const moe=GMOE.includes(d.moeda||'BRL')?GMOE:[...GMOE,d.moeda];const div=d.divisao||'iguais';
   openDlg(`<h2>${id?'Editar despesa':'Nova despesa'}</h2>
@@ -1986,7 +2012,10 @@ function despForm(id,pre){const t=S.trips.find(x=>x.id===S.cur);if(!t)return;con
     if(b==='delete'){await ref.delete();return}
     const g=gLeForm(ps,fd);if(g.erro)throw new Error(g.erro);
     const data={tripId:t.id,titulo:val(fd,'titulo'),data:val(fd,'data'),valor:g.valor,moeda:g.moeda,cambio:g.moeda==='BRL'?1:g.cambio,pagadores:g.pagadores,divisao:g.divisao,partes:g.partes,notas:val(fd,'notas'),reservaId:val(fd,'reservaId')};
-    if(id)await ref.update(data);else await ref.set({...data,criado:new Date().toISOString(),por:window.__QUEM||''})});
+    if(id)await ref.update(data);else await ref.set({...data,criado:new Date().toISOString(),por:window.__QUEM||''});
+    /* mudou o valor aqui: a reserva ligada passa a ter o mesmo valor */
+    const rr=data.reservaId&&S.res.find(x=>x.id===data.reservaId);const rv=gResValor(rr);
+    if(rr&&(!rv||Math.abs(rv.valor-data.valor)>0.005||rv.moeda!==data.moeda)){gSyncFeito.add(ref.id+'|'+data.valor+data.moeda);await S.db.collection('reservas').doc(rr.id).update({valor:data.valor,moeda:data.moeda,valorBRL:data.moeda==='BRL'?data.valor:r2(data.valor*data.cambio)})}});
   gSync();}
 function gLeForm(ps,fd){const valor=r2(val(fd,'valor').replace(',','.'));const moeda=val(fd,'moeda')||'BRL';const cambio=+val(fd,'cambio')||DEF_RATE[moeda]||1;const divisao=val(fd,'divisao')||'iguais';
   if(!(valor>0))return{erro:'informe o valor'};
