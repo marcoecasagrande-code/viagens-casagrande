@@ -54,7 +54,7 @@ body.festa-reveillon .brand .b2{background:linear-gradient(90deg,#FF9A4D,#FFD27A
   --t-voo:#2341C9; --t-voo-bg:#E6EBFC; --t-hotel:#7A3EC2; --t-hotel-bg:#F1E8FB; --t-carro:#0F7A6E; --t-carro-bg:#DDF3EF;
   --t-passeio:#C2410C; --t-passeio-bg:#FDEBDD; --t-restaurante:#B4235A; --t-restaurante-bg:#FCE4EE; --t-trem:#4D6B12; --t-trem-bg:#ECF4D9;
   --t-transfer:#8A6400; --t-transfer-bg:#FBF1D4; --t-seguro:#36577A; --t-seguro-bg:#E3ECF5; --t-outro:#56607A; --t-outro-bg:#ECEFF4;
-  --orange:#C2410C;
+  --orange:#C2410C;--ev:#6B4FD8;
   --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
   --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -65,14 +65,14 @@ body.festa-reveillon .brand .b2{background:linear-gradient(90deg,#FF9A4D,#FFD27A
   --ok:#5BD49A; --ok-soft:#12301F; --warn:#F2B866; --warn-soft:#33260E; --bad:#FF8A80; --bad-soft:#3A1715; --idle:#A6AEC0; --idle-soft:#222A38;
   --t-voo:#8EA2FF; --t-voo-bg:#1E2747; --t-hotel:#C9A3F5; --t-hotel-bg:#2C1F42; --t-carro:#5FD3C3; --t-carro-bg:#0F2E2B;
   --t-passeio:#FF9F6B; --t-passeio-bg:#3A2010; --t-restaurante:#FF8DB8; --t-restaurante-bg:#3A1526; --t-trem:#B5D66A; --t-trem-bg:#212E0C;
-  --t-transfer:#F0C75E; --t-transfer-bg:#33290C; --t-seguro:#9DBCE0; --t-seguro-bg:#1A2636; --t-outro:#A6AEC0; --t-outro-bg:#222A38; --orange:#FF9A4D; color-scheme:dark}}
+  --t-transfer:#F0C75E; --t-transfer-bg:#33290C; --t-seguro:#9DBCE0; --t-seguro-bg:#1A2636; --t-outro:#A6AEC0; --t-outro-bg:#222A38; --orange:#FF9A4D;--ev:#A48CFF; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E131D; --mapdot:#222C3D; --pin:#5C4F26; --surface:#1D2638; --ink:#E8ECF4; --muted:#A3ADBF; --line:#34405A;
   --accent:#8EA2FF; --accent-soft:#1E2747;
   --ok:#5BD49A; --ok-soft:#12301F; --warn:#F2B866; --warn-soft:#33260E; --bad:#FF8A80; --bad-soft:#3A1715; --idle:#A6AEC0; --idle-soft:#222A38;
   --t-voo:#8EA2FF; --t-voo-bg:#1E2747; --t-hotel:#C9A3F5; --t-hotel-bg:#2C1F42; --t-carro:#5FD3C3; --t-carro-bg:#0F2E2B;
   --t-passeio:#FF9F6B; --t-passeio-bg:#3A2010; --t-restaurante:#FF8DB8; --t-restaurante-bg:#3A1526; --t-trem:#B5D66A; --t-trem-bg:#212E0C;
-  --t-transfer:#F0C75E; --t-transfer-bg:#33290C; --t-seguro:#9DBCE0; --t-seguro-bg:#1A2636; --t-outro:#A6AEC0; --t-outro-bg:#222A38; --orange:#FF9A4D; color-scheme:dark}
+  --t-transfer:#F0C75E; --t-transfer-bg:#33290C; --t-seguro:#9DBCE0; --t-seguro-bg:#1A2636; --t-outro:#A6AEC0; --t-outro-bg:#222A38; --orange:#FF9A4D;--ev:#A48CFF; color-scheme:dark}
 .chip.trip{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.25;padding:6px 14px;border-radius:12px;text-align:left}
 .years{display:flex;flex-direction:column;gap:22px}
 .finder{display:grid;grid-template-columns:150px 220px minmax(0,1fr) auto;gap:10px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:18px}
@@ -122,6 +122,15 @@ html,body{overflow-x:clip}.wrap{position:relative;isolation:isolate}.mapbg{posit
 .tcard.next .n{font-size:16px}
 .tcard.past{opacity:.55;filter:saturate(.35);background:color-mix(in srgb,var(--bg) 60%,var(--surface))}
 .tcard.past:hover,.tcard.past:focus-visible{opacity:1;filter:none}
+/* eventos (na cidade de casa, Belo Horizonte): leve tom lilás para separar das viagens */
+.chip.trip.evento.future{border-color:color-mix(in srgb,var(--ev) 45%,var(--line));background:color-mix(in srgb,var(--ev) 10%,var(--surface))}
+.chip.trip.evento .dt{color:var(--ev)}
+.chip.trip.evento.past{background:color-mix(in srgb,var(--ev) 8%,var(--surface))}
+.tcard.evento{border-color:color-mix(in srgb,var(--ev) 40%,var(--line));background:color-mix(in srgb,var(--ev) 7%,var(--surface))}
+.tcard.evento.next{border-color:var(--ev);background:color-mix(in srgb,var(--ev) 10%,var(--surface));box-shadow:0 2px 10px color-mix(in srgb,var(--ev) 18%,transparent)}
+.tcard.evento .dt{color:var(--ev)}
+.evtag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ev);margin-left:6px;vertical-align:1px}
+
 .chip.trip.future{border:2px solid var(--line);background:var(--surface);font-weight:600}
 .chip.trip.past{opacity:.55;filter:saturate(.35)}
 .chip.trip.past:hover,.chip.trip.past[aria-pressed="true"]{opacity:1;filter:none}
@@ -588,7 +597,7 @@ function renderTrips(){
   const list=[...up,...past];
   const cur=all.find(t=>t.id===S.cur);if(cur&&!list.includes(cur))list.push(cur);
   const um=!S.lista&&S.view==='trip'&&cur?cur:null;if(um){list.length=0;list.push(um)}el.classList.toggle('um',!!um);requestAnimationFrame(larguraUm);
-  el.innerHTML=(um?'<button class="chip voltar" onclick="verLista()" aria-label="Voltar para a lista de viagens" title="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'')+list.map(t=>`<button class="chip trip${(t.fim||t.inicio||'')>=today?' future':' past'}" aria-pressed="${!S.lista&&S.view==='trip'&&t.id===S.cur}" onclick="pickTrip('${t.id}')"><span>${tripAlerts(t)?`<span class="warn" title="Reservas sem pagamento ou sem valor">${WARN_SVG}</span>`:''}${esc(t.nome)}</span>${t.inicio?`<span class="dt">${esc(tripDates(t))}</span>`:''}</button>`).join('')+(S.db&&!um?`<button class="chip" aria-pressed="${S.view==='todas'}" onclick="showAll()">Todas<span class="tl-long"> as viagens</span> · ${S.trips.length}</button><button class="chip" aria-pressed="${S.view==='avulsas'}" onclick="showLoose()">Avulsas · ${S.loose.length}</button><button class="chip" onclick="tripForm()">+ Nova viagem ou evento</button>`:'');
+  el.innerHTML=(um?'<button class="chip voltar" onclick="verLista()" aria-label="Voltar para a lista de viagens" title="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'')+list.map(t=>`<button class="chip trip${(t.fim||t.inicio||'')>=today?' future':' past'}${isEvento(t)?' evento':''}" title="${isEvento(t)?'Evento em Belo Horizonte':'Viagem'}" aria-pressed="${!S.lista&&S.view==='trip'&&t.id===S.cur}" onclick="pickTrip('${t.id}')"><span>${tripAlerts(t)?`<span class="warn" title="Reservas sem pagamento ou sem valor">${WARN_SVG}</span>`:''}${esc(t.nome)}</span>${t.inicio?`<span class="dt">${esc(tripDates(t))}</span>`:''}</button>`).join('')+(S.db&&!um?`<button class="chip" aria-pressed="${S.view==='todas'}" onclick="showAll()">Todas<span class="tl-long"> as viagens</span> · ${S.trips.length}</button><button class="chip" aria-pressed="${S.view==='avulsas'}" onclick="showLoose()">Avulsas · ${S.loose.length}</button><button class="chip" onclick="tripForm()">+ Nova viagem ou evento</button>`:'');
 }
 
 /* Reservas avulsas: found in the e-mail but outside the dates of every trip. Kept in their own collection. */
@@ -604,6 +613,8 @@ function viewLoose(){
 function showLoose(){S.lista=false;S.view='avulsas';render()}
 function showAll(){S.lista=false;S.view='todas';render()}
 const HOME=['Belo Horizonte'];
+/* evento = acontece em Belo Horizonte (cidade da família); pode ser trocado no formulário da viagem */
+function isEvento(t){if(!t)return false;if(t.categoria==='evento')return true;if(t.categoria==='viagem')return false;const c=norm(String(t.nome||'').split(' · ')[0]);return HOME.some(h=>norm(h)===c)}
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function dests(t){const s=new Set();t.nome.split(' · ')[0].replace(/\s*\(.*?\)\s*/g,' ').split(/ e (?=[A-ZÀ-Ý])/).forEach(p=>{p=p.trim();if(p)s.add(p)});S.res.filter(r=>r.tripId===t.id&&r.cidade&&!HOME.includes(r.cidade)).forEach(r=>s.add(r.cidade));return [...s]}
 S.fy='';S.fd='';S.fq='';try{S.fy=localStorage.getItem('cv.fy')||'';S.fd=localStorage.getItem('cv.fd')||''}catch(e){}
@@ -632,7 +643,7 @@ function allList(){
   if(!list.length)return '<div class="empty">Nenhuma viagem com esses filtros.</div>';
   const by={};list.forEach(t=>{const y=(t.inicio||'????').slice(0,4);(by[y]=by[y]||[]).push(t)});
   const ys=Object.keys(by).sort().reverse();
-  return `<div class="status-line" style="margin-bottom:10px">${list.length} ${list.length>1?'viagens':'viagem'}</div><div class="years">${ys.map(y=>`<div class="year"><h2>${y}</h2><div class="tgrid">${by[y].map(t=>{const n=S.res.filter(r=>r.tripId===t.id).length;const fut=(t.fim||t.inicio||'')>=today;return `<button class="tcard${fut?' next':' past'}" onclick="pickTrip('${t.id}')"><span class="n">${esc(t.nome)}${tripAlerts(t)?`<span class="warn" title="Reservas sem pagamento ou sem valor">${WARN_SVG}${tripAlerts(t)}</span>`:''}</span><span class="dt">${esc(tripDates(t))}${fut?' · próxima':''}</span><span class="m">${n?n+(n>1?' reservas':' reserva'):'sem reservas ainda'}${t.pasta?' · pasta no Drive':''}</span></button>`}).join('')}</div></div>`).join('')}</div>`;
+  return `<div class="status-line" style="margin-bottom:10px">${list.length} ${list.length>1?'viagens':'viagem'}</div><div class="years">${ys.map(y=>`<div class="year"><h2>${y}</h2><div class="tgrid">${by[y].map(t=>{const n=S.res.filter(r=>r.tripId===t.id).length;const fut=(t.fim||t.inicio||'')>=today;return `<button class="tcard${fut?' next':' past'}${isEvento(t)?' evento':''}" onclick="pickTrip('${t.id}')"><span class="n">${esc(t.nome)}${isEvento(t)?'<span class="evtag">Evento</span>':''}${tripAlerts(t)?`<span class="warn" title="Reservas sem pagamento ou sem valor">${WARN_SVG}${tripAlerts(t)}</span>`:''}</span><span class="dt">${esc(tripDates(t))}${fut?' · próxima':''}</span><span class="m">${n?n+(n>1?' reservas':' reserva'):'sem reservas ainda'}${t.pasta?' · pasta no Drive':''}</span></button>`}).join('')}</div></div>`).join('')}</div>`;
 }
 async function moveLoose(id,tripId){
   if(!tripId)return;const r=S.loose.find(x=>x.id===id);if(!r)return;
@@ -1873,6 +1884,7 @@ function tripForm(id){
   openDlg(`<h2>${id?'Editar viagem ou evento':'Nova viagem ou evento'}</h2>
     <label>Nome<input type="text" name="nome" id="f-tnome" required value="${esc(t.nome)}" placeholder="Ex.: Portugal · Abr 2027"></label>
     <div class="grid2"><label>Ida<input type="date" name="inicio" id="f-tini" required value="${esc(t.inicio)}"></label><label>Volta<input type="date" name="fim" id="f-tfim" required value="${esc(t.fim)}"></label></div>
+    <label>Tipo<select name="categoria"><option value="">Automático (evento se for em Belo Horizonte)</option><option value="viagem"${t.categoria==='viagem'?' selected':''}>Viagem</option><option value="evento"${t.categoria==='evento'?' selected':''}>Evento em Belo Horizonte</option></select></label>
     <label>Viajantes<input type="text" name="viajantes" id="f-tvia" value="${esc(t.viajantes)}" placeholder="Ex.: 4 viajantes"></label>
     <label>Pasta no Drive (link)<input type="url" name="pasta" id="f-tpasta" value="${esc(t.pasta)}"></label>
     <label>Anotações<textarea name="notas" id="f-tnot">${esc(t.notas)}</textarea></label>
@@ -1882,7 +1894,7 @@ function tripForm(id){
     if(b==='delete'){await ref.delete();if(S.cur===id)S.cur=null;return}
     const data={nome:val(fd,'nome'),inicio:val(fd,'inicio'),fim:val(fd,'fim'),viajantes:val(fd,'viajantes'),pasta:val(fd,'pasta'),notas:val(fd,'notas')};
     if(data.inicio!==t.inicio||data.fim!==t.fim)data.aprox='';
-    data.grupo=!!fd.get('grupo');const novoGrupo=data.grupo&&!t.grupo;
+    data.grupo=!!fd.get('grupo');data.categoria=val(fd,'categoria');const novoGrupo=data.grupo&&!t.grupo;
     if(id)await ref.update(data);else{await ref.set(data);pickTrip(ref.id)}
     if(novoGrupo){S.tab='grupo';try{localStorage.setItem('cv.tab','grupo')}catch(e){}if(!gPart(t).length)setTimeout(partForm,350)}
   });
