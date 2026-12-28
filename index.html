@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Viagens e Eventos Casagrande</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-ver" content="viagens-v28"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="app-ver" content="viagens-v29"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viagens"><meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -1881,7 +1881,8 @@ const dlg=$('#dlg'),dform=$('#dlgForm');let onSave=null;
 function openDlg(html,save){dform.innerHTML=html;onSave=save;horasSel(dform);dlg.showModal();if(typeof parcSync==='function')parcSync()}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='f-tipo'){const fs=document.getElementById('f-trechos');if(fs)fs.hidden=e.target.value!=='voo'}});
 /* pago parcialmente: mostra o valor já pago e quanto falta */
-function parcSync(e){const pg=document.getElementById('f-pag'),box=document.getElementById('f-parc');if(!pg||!box)return;const on=pg.value==='parcial';box.hidden=!on;
+function parcSync(e){const mo0=document.getElementById('f-moe'),vb=document.getElementById('f-vbrlbox');if(mo0&&vb){vb.hidden=mo0.value==='BRL';if(mo0.value==='BRL'){const i=document.getElementById('f-vbrl');if(i)i.value=''}}
+  const pg=document.getElementById('f-pag'),box=document.getElementById('f-parc');if(!pg||!box)return;const on=pg.value==='parcial';box.hidden=!on;
   const vi=document.getElementById('f-val'),vp=document.getElementById('f-vpg'),fa=document.getElementById('f-falta');const V=vi?+vi.value||0:0;
   if(on&&e&&e.target===pg&&vp&&!vp.value&&V)vp.value=Math.round(V*50)/100;
   const mo=(document.getElementById('f-moe')||{}).value||'BRL';if(fa)fa.value=V?money(Math.max(0,V-(+vp.value||0)),mo):''}
@@ -2343,7 +2344,7 @@ function resForm(id,col){
     <label>Detalhes<input type="text" name="detalhe" id="f-det" value="${esc(r.detalhe)}" placeholder="Quarto, voo, nº de pessoas…"></label>
     <fieldset class="trf" id="f-trechos"${r.tipo==='voo'?'':' hidden'}><legend>Trechos e escalas</legend><div class="trrows">${(trechosDe(r).length?trechosDe(r):[{}]).map(trRow).join('')}</div><button type="button" class="btn small" onclick="this.previousElementSibling.insertAdjacentHTML('beforeend',trRow({}))">+ Trecho</button></fieldset>
     <div class="grid2"><label>Valor<input type="number" step="0.01" name="valor" id="f-val" value="${esc(r.valor)}"></label><label>Moeda<select name="moeda" id="f-moe">${opt({BRL:'BRL',USD:'USD',CAD:'CAD',EUR:'EUR',GBP:'GBP'},r.moeda)}</select></label></div>
-    <label>Valor em reais (R$)<input type="number" step="0.01" name="valorBRL" id="f-vbrl" value="${esc(r.valorBRL)}"></label>
+    <label id="f-vbrlbox" ${(r.moeda||'BRL')==='BRL'?'hidden':''}>Valor cobrado em reais (R$) <span class="muted" style="font-weight:400">· o que saiu na fatura do cartão, com câmbio e IOF; deixe vazio para o app estimar</span><input type="number" step="0.01" name="valorBRL" id="f-vbrl" value="${+r.valorBRL?esc(r.valorBRL):''}"></label>
     <div class="grid2"><label>Pagamento<select name="pagamento" id="f-pag">${opt(PAY,r.pagamento)}</select></label><label>Situação<select name="status" id="f-sta">${opt(STATUS,r.status)}</select></label></div>
     <div class="grid2" id="f-parc" ${r.pagamento==='parcial'?'':'hidden'}><label>Valor já pago<input type="number" step="0.01" min="0" name="valorPago" id="f-vpg" value="${r.valorPago??''}" inputmode="decimal"></label><label>Falta pagar<input type="text" id="f-falta" readonly tabindex="-1" value=""></label></div>
     <label>Cancelamento grátis até<input type="date" name="cancelarAte" id="f-can" value="${esc(r.cancelarAte)}"></label>
