@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Viagens e Eventos Casagrande</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-ver" content="viagens-v18"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="app-ver" content="viagens-v19"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viagens"><meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -544,7 +544,7 @@ function render(){renderHello();renderPins();if(!(S.lista&&S.view==='trip'))embe
   if(S.view==='todas'){app.innerHTML=viewAll();return}
   if(S.lista){app.innerHTML='';embedMundo(true);return}
   const t=trip();
-  if(!t){app.innerHTML=`<div class="empty"><h2 style="color:var(--ink);margin-bottom:6px">Nenhuma viagem ainda</h2><p>Crie a primeira viagem e as reservas que chegarem no seu e-mail aparecem aqui.</p><button class="btn primary" onclick="tripForm()">Nova viagem</button></div>`;return}
+  if(!t){app.innerHTML=`<div class="empty"><h2 style="color:var(--ink);margin-bottom:6px">Nenhuma viagem ainda</h2><p>Crie a primeira viagem e as reservas que chegarem no seu e-mail aparecem aqui.</p><button class="btn primary" onclick="tripForm()">Nova viagem ou evento</button></div>`;return}
   const rs=tripRes();
   const sums={};rs.filter(r=>r.status!=='cancelada'&&r.valor).forEach(r=>{sums[r.moeda||'BRL']=(sums[r.moeda||'BRL']||0)+ +r.valor});
   const paid={};rs.filter(r=>r.status!=='cancelada'&&r.pagamento==='pago'&&r.valor).forEach(r=>{paid[r.moeda||'BRL']=(paid[r.moeda||'BRL']||0)+ +r.valor});
@@ -603,7 +603,7 @@ function renderTrips(){
   const list=[...up,...past];
   const cur=all.find(t=>t.id===S.cur);if(cur&&!list.includes(cur))list.push(cur);
   const um=!S.lista&&S.view==='trip'&&cur?cur:null;if(um){list.length=0;list.push(um)}el.classList.toggle('um',!!um);requestAnimationFrame(larguraUm);
-  el.innerHTML=(um?'<button class="chip voltar" onclick="verLista()" aria-label="Voltar para a lista de viagens" title="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'')+list.map(t=>`<button class="chip trip${(t.fim||t.inicio||'')>=today?' future':' past'}" aria-pressed="${!S.lista&&S.view==='trip'&&t.id===S.cur}" onclick="pickTrip('${t.id}')"><span>${tripAlerts(t)?`<span class="warn" title="Reservas sem pagamento ou sem valor">${WARN_SVG}</span>`:''}${esc(t.nome)}</span>${t.inicio?`<span class="dt">${esc(tripDates(t))}</span>`:''}</button>`).join('')+(S.db&&!um?`<button class="chip" aria-pressed="${S.view==='todas'}" onclick="showAll()">Todas<span class="tl-long"> as viagens</span> · ${S.trips.length}</button><button class="chip" aria-pressed="${S.view==='avulsas'}" onclick="showLoose()">Avulsas · ${S.loose.length}</button><button class="chip" onclick="tripForm()">+ Nova viagem</button>`:'');
+  el.innerHTML=(um?'<button class="chip voltar" onclick="verLista()" aria-label="Voltar para a lista de viagens" title="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'')+list.map(t=>`<button class="chip trip${(t.fim||t.inicio||'')>=today?' future':' past'}" aria-pressed="${!S.lista&&S.view==='trip'&&t.id===S.cur}" onclick="pickTrip('${t.id}')"><span>${tripAlerts(t)?`<span class="warn" title="Reservas sem pagamento ou sem valor">${WARN_SVG}</span>`:''}${esc(t.nome)}</span>${t.inicio?`<span class="dt">${esc(tripDates(t))}</span>`:''}</button>`).join('')+(S.db&&!um?`<button class="chip" aria-pressed="${S.view==='todas'}" onclick="showAll()">Todas<span class="tl-long"> as viagens</span> · ${S.trips.length}</button><button class="chip" aria-pressed="${S.view==='avulsas'}" onclick="showLoose()">Avulsas · ${S.loose.length}</button><button class="chip" onclick="tripForm()">+ Nova viagem ou evento</button>`:'');
 }
 
 /* Reservas avulsas: found in the e-mail but outside the dates of every trip. Kept in their own collection. */
@@ -628,7 +628,7 @@ function viewAll(){
   const years=[...new Set(S.trips.map(t=>(t.inicio||'').slice(0,4)).filter(Boolean))].sort().reverse();
   const dc={};S.trips.forEach(t=>dests(t).forEach(d=>dc[d]=(dc[d]||0)+1));
   const ds=Object.keys(dc).sort((a,b)=>a.localeCompare(b,'pt-BR'));
-  return `<section class="head"><div><div class="eyebrow">${S.trips.length} viagens catalogadas</div><h1>Todas as viagens</h1><div class="meta"><span>Viagens das pastas do Drive, da Booking e dos e-mails. Datas em forma de mês ou ano são aproximadas, tiradas do nome da pasta.</span></div></div><div><button class="btn primary" onclick="tripForm()">Nova viagem</button></div></section>
+  return `<section class="head"><div><div class="eyebrow">${S.trips.length} viagens catalogadas</div><h1>Todas as viagens</h1><div class="meta"><span>Viagens das pastas do Drive, da Booking e dos e-mails. Datas em forma de mês ou ano são aproximadas, tiradas do nome da pasta.</span></div></div><div><button class="btn primary" onclick="tripForm()">Nova viagem ou evento</button></div></section>
   <div class="finder">
     <label>Ano<select id="f-ano" onchange="setF('fy',this.value)"><option value="">Todos os anos</option>${years.map(y=>`<option value="${y}" ${S.fy===y?'selected':''}>${y} · ${S.trips.filter(t=>(t.inicio||'').startsWith(y)).length}</option>`).join('')}</select></label>
     <label>Destino<select id="f-dest" onchange="setF('fd',this.value)"><option value="">Todos os destinos</option>${ds.map(d=>`<option value="${esc(d)}" ${S.fd===d?'selected':''}>${esc(d)} · ${dc[d]}</option>`).join('')}</select></label>
@@ -1885,7 +1885,7 @@ const acts=(del)=>`<p class="err" style="color:var(--bad);font-size:13px;margin:
 
 function tripForm(id){
   const t=S.trips.find(x=>x.id===id)||{};
-  openDlg(`<h2>${id?'Editar viagem':'Nova viagem'}</h2>
+  openDlg(`<h2>${id?'Editar viagem ou evento':'Nova viagem ou evento'}</h2>
     <label>Nome<input type="text" name="nome" id="f-tnome" required value="${esc(t.nome)}" placeholder="Ex.: Portugal · Abr 2027"></label>
     <div class="grid2"><label>Ida<input type="date" name="inicio" id="f-tini" required value="${esc(t.inicio)}"></label><label>Volta<input type="date" name="fim" id="f-tfim" required value="${esc(t.fim)}"></label></div>
     <label>Viajantes<input type="text" name="viajantes" id="f-tvia" value="${esc(t.viajantes)}" placeholder="Ex.: 4 viajantes"></label>
