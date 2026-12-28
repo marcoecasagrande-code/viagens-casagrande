@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Viagens e Eventos Casagrande</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-ver" content="viagens-v21"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="app-ver" content="viagens-v23"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viagens"><meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -344,6 +344,8 @@ button{cursor:pointer}
 .ticket a:hover{text-decoration:underline}
 @media (max-width:520px){.ticket{grid-template-columns:1fr}.ticket .stub{border-left:0;border-top:2px dashed var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}}
 .tab[data-k=problemas]{margin-left:auto;white-space:nowrap}.tprob{display:inline-flex;vertical-align:-2px;margin-right:6px;color:#E5484D}.tprob svg{width:16px;height:16px}
+/* casa da família */
+.casaft{border:1px dashed var(--line);border-radius:10px;min-height:60px;display:grid;place-items:center;overflow:hidden}.casaft img{width:100%;max-height:220px;object-fit:cover;display:block}
 /* viagem em grupo */
 .gfora.gpend{border-color:var(--line);background:var(--surface)}.gfora.gpend .gfh svg{color:var(--muted)}
 .gd.gesp{opacity:.65}.gpb.gpe{color:var(--muted)}
@@ -482,7 +484,7 @@ const whenKey=r=>(r.inicio||'9999-99-99')+' '+hhmm(r.horaInicio);
 const DEF_RATE={BRL:1,USD:5.80,CAD:4.06,EUR:6.30,GBP:7.30};
 function tripRates(rs){const r={...DEF_RATE},acc={};rs.forEach(x=>{if(+x.valor&&+x.valorBRL&&x.moeda&&x.moeda!=='BRL'){acc[x.moeda]=acc[x.moeda]||[0,0];acc[x.moeda][0]+= +x.valor;acc[x.moeda][1]+= +x.valorBRL}});Object.entries(acc).forEach(([m,[v,b]])=>{if(v>0)r[m]=b/v});return r}
 function toBRL(x,rates){if(+x.valorBRL)return +x.valorBRL;if(x.valor==null||x.valor==='')return 0;const v=+String(x.valor).replace(',','.');return isNaN(v)?0:v*((rates||DEF_RATE)[x.moeda||'BRL']||0)}
-function alertas(r){if(!r||r.status==='cancelada')return [];const a=[];if(!['pago','gratis'].includes(r.pagamento))a.push((PAY[r.pagamento]||PAY.pendente)[0].toLowerCase());if(r.pagamento!=='gratis'&&!r.valorIncluso&&(r.valor==null||r.valor==='')&&!r.valorBRL)a.push('sem valor');return a}
+function alertas(r){if(!r||r.status==='cancelada')return [];if(typeof ehCasa==='function'&&ehCasa(r)&&!(+r.valor||+r.valorBRL))return [];const a=[];if(!['pago','gratis'].includes(r.pagamento))a.push((PAY[r.pagamento]||PAY.pendente)[0].toLowerCase());if(r.pagamento!=='gratis'&&!r.valorIncluso&&(r.valor==null||r.valor==='')&&!r.valorBRL)a.push('sem valor');return a}
 function warnMini(id){const a=alertas(S.res.find(x=>x.id===id));return a.length?`<span class="warn" title="${esc(a.join(' · '))}">${WARN_SVG}</span>`:''}
 function tripAlerts(t){return S.res.filter(r=>r.tripId===t.id&&alertas(r).length).length}
 const TYPE_ORDER=['voo','hotel','carro','trem','transfer','passeio','restaurante','seguro','outro'];
@@ -1812,7 +1814,7 @@ function ticket(r,col,extra){
   const links=(r.comprovantes||[]).map(c=>`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.rotulo||'Comprovante')} ↗</a>`).join('');
   return `<article class="ticket ty-${ICON[r.tipo]?r.tipo:'outro'}" id="r-${r.id}">
     <div class="main">
-      <div class="tophead">${badge(r.tipo)}${r.capa?`<img class="capa tk" src="${esc(r.capa)}" alt="${esc(r.titulo||'')}" title="Toque para ampliar" loading="lazy" onclick="verFoto(this,event)" onerror="this.remove()">`:''}<div style="flex:1;min-width:0"><span class="type" style="color:var(--tc)">${esc(TYPE_LABEL[r.tipo]||'Outro')}${r.fornecedor?' · '+esc(r.fornecedor):''}</span>
+      <div class="tophead">${badge(r.tipo)}${capaDe(r)?`<img class="capa tk" src="${esc(capaDe(r))}" alt="${esc(r.titulo||'')}" title="Toque para ampliar" loading="lazy" onclick="verFoto(this,event)" onerror="this.remove()">`:''}<div style="flex:1;min-width:0"><span class="type" style="color:var(--tc)">${esc(TYPE_LABEL[r.tipo]||'Outro')}${r.fornecedor?' · '+esc(r.fornecedor):''}</span>
       <h3>${esc(r.titulo)}</h3></div></div>
       ${alertas(r).length?`<div class="warnbox">${WARN_SVG}<span>${esc(alertas(r).join(' · ').replace(/^./,c=>c.toUpperCase()))}</span>${alertas(r).includes('sem valor')?`<button class="btn small qv" onclick="quickValor('${r.id}','${col==='avulsas'?'avulsas':'reservas'}')">+ Informar valor</button>`:''}</div>`:''}
       <div class="when">${when}${r.cidade?' · '+esc(r.cidade):''}${pinLink(resQ(r),r.titulo)}</div>${saidaHTML(r)}${r.tipo==='voo'?trechosHTML(r):''}${r.endereco&&resQ(r)?`<a class="addr" href="${esc(mapUrl(r.endereco))}" target="_blank" rel="noopener">${esc(r.endereco)}</a>`:''}
@@ -1826,7 +1828,7 @@ function ticket(r,col,extra){
       <div><div class="amt">${money(r.valor,r.moeda)||(r.valorBRL?money(r.valorBRL,'BRL'):'—')}</div>${r.valorBRL&&r.valor&&r.moeda!=='BRL'?`<div class="amt-brl">≈ ${money(r.valorBRL,'BRL')} na Booking</div>`:''}</div>
       <span class="pill ${p[1]}">${p[0]}</span>
       <span class="pill ${s[1]}">${s[0]}</span>
-      <button class="btn small" onclick="resForm('${r.id}','${col==='avulsas'?'avulsas':'reservas'}')">Editar</button>${gBotaoRes(r,col)}
+      <button class="btn small" onclick="resForm('${r.id}','${col==='avulsas'?'avulsas':'reservas'}')">Editar</button>${gBotaoRes(r,col)}${ehCasa(r)?'<button class="btn small" onclick="casaForm()">Endereço e foto da casa</button>':''}
       ${extra||''}
     </div>
   </article>`;
@@ -2251,6 +2253,33 @@ function quickValor(id,col){
     <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" name="pago" id="f-qp" ${r.pagamento==='pago'?'checked':''}> Já está pago</label>${acts(false)}`,
   async(b,fd)=>{const v=val(fd,'valor');const data={valor:v===''?null:+v,moeda:val(fd,'moeda')};if(fd.get('pago'))data.pagamento='pago';await S.db.collection(col).doc(id).update(data)});
 }
+/* ---------- Casa Família Casagrande (28/12/2026) ----------
+   Endereço e foto da frente da casa ficam só no banco da família (config/casa), nunca no código, que é público.
+   Reserva ou atividade com "Casa Família Casagrande" no nome ou no local usa esse endereço e essa foto. */
+const CASA_RE=/casa\s+(?:da\s+)?fam[ií]lia\s+casagrande|casa\s+(?:dos\s+)?casagrande\b/i;
+S.casa=null;
+const ehCasa=x=>!!x&&[x.titulo,x.fornecedor,x.local].some(v=>CASA_RE.test(String(v||'')));
+const capaDe=r=>r&&(r.capa||(ehCasa(r)&&S.casa&&S.casa.foto)||'');
+async function casaCarrega(){if(!S.db)return;try{const g=await S.db.collection('config').doc('casa').get();S.casa=g.exists?g.data():{}}catch(e){S.casa=S.casa||{}}renderSoon()}
+function casaForm(depois){const c=S.casa||{};
+  openDlg(`<h2>Casa Família Casagrande</h2><p class="muted" style="margin:0;font-size:13px">O endereço e a foto ficam guardados só para a família e entram sozinhos em toda reserva ou atividade com "Casa Família Casagrande".</p>
+    <label>Endereço completo<input type="text" name="endereco" required value="${esc(c.endereco||'')}" placeholder="Rua, número, bairro, Belo Horizonte - MG"></label>
+    <div class="casaft">${c.foto?`<img src="${esc(c.foto)}" alt="Frente da casa">`:'<span class="muted">Sem foto ainda</span>'}</div>
+    <label>Foto da frente da casa<input type="file" name="foto" accept="image/*"></label>
+    <p class="muted upst" style="margin:0;font-size:12.5px"></p>${acts(false)}`,
+  async(b,fd)=>{const end=val(fd,'endereco');if(!end)throw new Error('informe o endereço');const data={endereco:end,em:new Date().toISOString(),por:window.__QUEM||''};
+    const f=fd.get('foto');if(f&&f.size){const st=dform.querySelector('.upst');if(st)st.textContent='Guardando a foto…';const r=await subirArq(f,{id:'casa',nome:'Casa'});data.foto=r.url}else if(c.foto)data.foto=c.foto;
+    if(end!==c.endereco){const g=await geocode(end);if(g){data.lat=g.lat;data.lng=g.lng}}else{if(c.lat!=null)data.lat=c.lat;if(c.lng!=null)data.lng=c.lng}
+    await S.db.collection('config').doc('casa').set(data);S.casa=data;
+    /* atualiza as reservas e atividades da casa que estavam sem endereço */
+    for(const r of S.res.filter(ehCasa))if(!r.endereco||r.endereco===c.endereco)await S.db.collection('reservas').doc(r.id).update({endereco:end,lat:data.lat??'',lng:data.lng??''});
+    for(const a of S.agenda.filter(ehCasa))if(!a.local||CASA_RE.test(a.local)||a.local===c.endereco)await S.db.collection('agenda').doc(a.id).update({local:end,lat:data.lat??'',lng:data.lng??''});
+    renderSoon();if(depois)setTimeout(depois,300)})}
+function casaAplica(data){if(!ehCasa(data))return false;if('pagamento' in data&&!(+data.valor||+data.valorBRL)&&(!data.pagamento||data.pagamento==='pendente'))data.pagamento='gratis';if(!S.casa||!S.casa.endereco)return false;const c=S.casa;
+  if('endereco' in data&&(!data.endereco||CASA_RE.test(data.endereco))){data.endereco=c.endereco;if(c.lat!=null){data.lat=c.lat;data.lng=c.lng}}
+  if('local' in data&&(!data.local||CASA_RE.test(data.local))){data.local=c.endereco;if(c.lat!=null){data.lat=c.lat;data.lng=c.lng}}
+  return true}
+function casaFalta(){return !S.casa||!S.casa.endereco||!S.casa.foto}
 /* ---------- trechos / escalas de voos ---------- */
 const TR_F=[['voo','Voo','LA 3311'],['de','De','CNF'],['para','Para','GRU'],['data','Data','27/11'],['part','Partida','06:55'],['cheg','Chegada','08:05'],['partOrig','Partida original',''],['chegOrig','Chegada original',''],['term','Terminal',''],['port','Portão',''],['ass','Assentos','']];
 const IATA_CID={CNF:'Belo Horizonte',PLU:'Belo Horizonte',GRU:'São Paulo',CGH:'São Paulo',VCP:'Campinas',FLN:'Florianópolis',MCZ:'Maceió',GIG:'Rio de Janeiro',SDU:'Rio de Janeiro',BSB:'Brasília',SSA:'Salvador',REC:'Recife',FOR:'Fortaleza',POA:'Porto Alegre',CWB:'Curitiba',NAT:'Natal',JFK:'Nova York',EWR:'Nova York',LGA:'Nova York',YUL:'Montreal',YQB:'Quebec',YYZ:'Toronto',YTZ:'Toronto',MIA:'Miami',MCO:'Orlando',LIS:'Lisboa',MAD:'Madri',CDG:'Paris',FCO:'Roma',LHR:'Londres'};
@@ -2261,7 +2290,7 @@ function trRow(t){return `<div class="trrow">${TR_F.map(([k,l,ph])=>`<label clas
 function data_trechos(){return [...document.querySelectorAll('#f-trechos .trrow')].map(rw=>{const o={};rw.querySelectorAll('[data-tr]').forEach(i=>{const v=i.value.trim();if(v)o[i.dataset.tr]=['de','para'].includes(i.dataset.tr)?v.toUpperCase():v});return o}).filter(o=>o.de||o.para||o.voo)}
 function trMin(h){const m=/(\d{1,2})[:h.]?(\d{2})/.exec(h||'');return m?(+m[1])*60+(+m[2]):null}
 /* voo sem trechos cadastrados: monta um trecho único a partir da própria reserva */
-function capaImg(id){const r=id&&S.res.find(x=>x.id===id);return r&&r.capa?`<img class="capa${r.tipo==='passeio'?'':' foto'}" src="${esc(r.capa)}" alt="${esc(r.titulo||'')}" title="Toque para ampliar" loading="lazy" onclick="verFoto(this,event)" onerror="this.remove()">`:''}
+function capaImg(id){const r=id&&S.res.find(x=>x.id===id);return capaDe(r)?`<img class="capa${r.tipo==='passeio'?'':' foto'}" src="${esc(capaDe(r))}" alt="${esc(r.titulo||'')}" title="Toque para ampliar" loading="lazy" onclick="verFoto(this,event)" onerror="this.remove()">`:''}
 function fotoGrande(u){return String(u||'').replace('/max500/','/max1280x900/').replace('/500px-','/1280px-').replace(/=w300$/,'=w1600')}
 function verFoto(img,ev){if(ev){ev.stopPropagation();ev.preventDefault()}let o=document.getElementById('fotoBox');if(!o){document.body.insertAdjacentHTML('beforeend','<div id="fotoBox" class="fotobox" role="dialog" aria-modal="true" onclick="fecharFoto()"><img alt=""><div class="fb-leg"></div><button type="button" class="fb-x" aria-label="Fechar">✕</button></div>');o=document.getElementById('fotoBox');addEventListener('keydown',e=>{if(e.key==='Escape')fecharFoto()})}
   const im=o.querySelector('img');im.onerror=()=>{im.onerror=null;im.src=img.src};im.src=fotoGrande(img.getAttribute('src'));im.alt=img.alt||'';o.querySelector('.fb-leg').textContent=img.alt||'';o.hidden=false;requestAnimationFrame(()=>o.classList.add('on'))}
@@ -2312,7 +2341,9 @@ function resForm(id,col){
     const v=val(fd,'valor');
     const trs=data_trechos();
     const data={trechos:val(fd,'tipo')==='voo'&&trs.length?JSON.stringify(trs):'',tripId:col==='avulsas'?null:(r.tripId||S.cur),tipo:val(fd,'tipo'),fornecedor:val(fd,'fornecedor'),titulo:val(fd,'titulo'),cidade:val(fd,'cidade'),confirmacao:val(fd,'confirmacao'),inicio:val(fd,'inicio'),horaInicio:val(fd,'horaInicio'),fim:val(fd,'fim'),horaFim:val(fd,'horaFim'),endereco:val(fd,'endereco'),detalhe:val(fd,'detalhe'),valor:v===''?null:+v,valorBRL:val(fd,'valorBRL')===''?null:+val(fd,'valorBRL'),moeda:val(fd,'moeda'),pagamento:val(fd,'pagamento'),status:val(fd,'status'),cancelarAte:val(fd,'cancelarAte'),comprovantes:comps,notas:val(fd,'notas')};
+    const casa=ehCasa(data);if(casa)casaAplica(data);
     if(id)await ref.update(data);else await ref.set(data);
+    if(casa&&casaFalta())setTimeout(()=>casaForm(),350);
   });
 }
 
@@ -2329,7 +2360,8 @@ function agForm(id,day){
     if(b==='delete'){await ref.delete();return}
     const hh=val(fd,'hora');const mm=/(\d{1,2}):(\d{2})/.exec(hh);const keepO=a.ordem!==undefined&&a.ordem!==''&&(a.hora||'')===hh&&a.data===val(fd,'data');
     const data={tripId:a.tripId||S.cur,data:val(fd,'data'),hora:hh,titulo:val(fd,'titulo'),notas:val(fd,'notas'),local:val(fd,'local'),tipo:val(fd,'tipo'),ordem:keepO?a.ordem:(mm?(+mm[1]*60+ +mm[2])*100:(a.ordem??''))};
-    if(data.local&&(data.local!==a.local||num(a.lat)===null)){const g=await geocode(data.local);if(g)Object.assign(data,g)}
+    const casa=ehCasa(data);if(casa)casaAplica(data);if(casa&&casaFalta())setTimeout(()=>casaForm(),350);
+    if(data.local&&!(casa&&S.casa&&S.casa.lat!=null)&&(data.local!==a.local||num(a.lat)===null)){const g=await geocode(data.local);if(g)Object.assign(data,g)}
     if(id)await ref.update(data);else await ref.set(data);
   });
 }
@@ -2355,7 +2387,7 @@ render();
   let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
   if(!db){clearTimeout(timer);S.ready.t=1;render();return}
   S.db=db;
-  sub('viagens','trips','t');sub('reservas','res','r');sub('agenda','agenda','a');sub('tarefas','tasks','k');sub('avulsas','loose','l');sub('lugares','places','p');sub('problemas','probs','q');sub('despesas','desp','d');sub('acertos','acer','e');
+  sub('viagens','trips','t');sub('reservas','res','r');sub('agenda','agenda','a');sub('tarefas','tasks','k');sub('avulsas','loose','l');sub('lugares','places','p');sub('problemas','probs','q');casaCarrega();sub('despesas','desp','d');sub('acertos','acer','e');
 })();
 /* ---------- abertura ---------- */
 const ABT={t0:performance.now(),feito:false};
