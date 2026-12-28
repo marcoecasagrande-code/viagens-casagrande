@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Viagens e Eventos Casagrande</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-ver" content="viagens-v24"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="app-ver" content="viagens-v25"><meta name="theme-color" content="#0E131D"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viagens"><meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -2256,9 +2256,9 @@ function quickValor(id,col){
 /* ---------- Casa Família Casagrande (28/12/2026) ----------
    Endereço e foto da frente da casa ficam só no banco da família (config/casa), nunca no código, que é público.
    Reserva ou atividade com "Casa Família Casagrande" no nome ou no local usa esse endereço e essa foto. */
-const CASA_RE=/casa\s+(?:da\s+)?fam[ií]lia\s+casagrande|casa\s+(?:dos\s+)?casagrande\b/i;
+const CASA_RE=/\bcasa\b[^,;]{0,25}casagrande|casagrande[^,;]{0,25}\bcasa\b|\b(?:minha|nossa)\s+casa\b|\bem\s+casa\b/i;
 S.casa=null;
-const ehCasa=x=>!!x&&[x.titulo,x.fornecedor,x.local].some(v=>CASA_RE.test(String(v||'')));
+const ehCasa=x=>!!x&&[x.titulo,x.fornecedor,x.local,x.endereco].some(v=>{v=String(v||'');return (CASA_RE.test(v)&&!/casa\s+de\s+(shows?|eventos|festas)/i.test(v))||(S.casa&&S.casa.endereco&&norm(v)===norm(S.casa.endereco))});
 const capaDe=r=>r&&(r.capa||(ehCasa(r)&&S.casa&&S.casa.foto)||'');
 async function casaCarrega(){if(!S.db)return;try{const g=await S.db.collection('config').doc('casa').get();S.casa=g.exists?g.data():{}}catch(e){S.casa=S.casa||{}}renderSoon()}
 function casaForm(depois){const c=S.casa||{};
