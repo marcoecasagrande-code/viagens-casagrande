@@ -1008,6 +1008,19 @@ const SUG={
   ['Boteco no Mercado Central','Fígado com jiló e cerveja gelada nos bares do mercado.','Mercado Central, Belo Horizonte'],
   ['Feira Hippie de domingo','Feira de artesanato na Av. Afonso Pena, domingo de manhã (o dia seguinte ao show).','Feira de Artes e Artesanato da Afonso Pena, Belo Horizonte'],
   ['Volta na orla da Pampulha','De carro ou bicicleta pela lagoa, parando na Igrejinha.','Lagoa da Pampulha, Belo Horizonte']]},
+ 'Guarajuba':{re:/guarajuba|itacimirim/i,hot:[['Vila Galé Marés',5,8.3,'Praia de Guarajuba, Camaçari - BA','https://www.booking.com/hotel/br/vila-gale-mares-guarajuba-camacari.html','Resort all inclusive na própria Praia de Guarajuba, com elevador e instalações para pessoas com deficiência · ~R$ 4.050 a noite em 05–10/02/2027 (3 adultos).'],['Iberostar Waves Bahia',5,8.7,'Rodovia BA-099, km 56, Praia do Forte, Mata de São João - BA','https://www.booking.com/hotel/br/iberostar-bahia.html','All inclusive, cerca de 14 km de Guarajuba; acessível para cadeira de rodas · ~R$ 4.060 a noite em 05–10/02/2027 (3 adultos).'],['Tivoli Ecoresort Praia do Forte',5,9.0,'Av. do Farol, s/n, Praia do Forte, Mata de São João - BA','https://www.booking.com/hotel/br/praia-do-forte-ecoresort.html','Perto da vila, do Tamar e do castelo (cerca de 11 km de Guarajuba); acessível para cadeira de rodas · ~R$ 5.950 a noite em 05–10/02/2027, mais impostos.']],ver:[
+  ['Tamar Praia do Forte','Centro de visitantes com tanques de tartarugas marinhas; fevereiro ainda é temporada de desova.','Alameda do Sol, Praia do Forte, Mata de São João - BA'],
+  ['Castelo Garcia d’Ávila','Ruínas da casa-forte do século XVI; videomapping de sexta a domingo.','Avenida do Farol, 1540, Praia do Forte, Mata de São João - BA'],
+  ['Vila de Praia do Forte','Ruas de pedra fechadas para carros, com lojas e restaurantes na Alameda do Sol.','Alameda do Sol, Praia do Forte, Mata de São João - BA'],
+  ['Arrecifes de Guarajuba','Piscinas de água calma entre os corais na maré baixa, em frente à orla.','Praia de Guarajuba, Camaçari - BA'],
+  ['Praia de Itacimirim','Praia vizinha com arrecifes e a foz do rio Pojuca.','Praia de Itacimirim, Camaçari - BA'],
+  ['Reserva da Sapiranga','Mata Atlântica com trilhas e o rio Pojuca, perto de Praia do Forte.','Reserva da Sapiranga, Mata de São João - BA'],
+  ['Aldeia Hippie de Arembepe','Vila hippie dos anos 1970 entre o rio Capivara e o mar.','Aldeia Hippie, Arembepe, Camaçari - BA']],
+ fazer:[
+  ['Acarajé e moqueca baiana','Na vila de Praia do Forte ou nas barracas da orla de Guarajuba.','Alameda do Sol, Praia do Forte, Mata de São João - BA'],
+  ['Banho de mar na maré baixa','Conferir a tábua de marés: com a maré seca o mar fica raso e calmo entre os corais.','Praia de Guarajuba, Camaçari - BA'],
+  ['Carnaval na Praia do Forte','Blocos e atrações na vila nos dias de Carnaval (06–09/02/2027); conferir a programação.','Praia do Forte, Mata de São João - BA'],
+  ['Pôr do sol no rio Pojuca','Encontro do rio com o mar entre Itacimirim e Praia do Forte.','Foz do Rio Pojuca, Itacimirim, Camaçari - BA']]},
  'São Paulo':{re:/s[aã]o paulo/i,hot:[['Hotel Panamby São Paulo',4,8.9,'Avenida Ordem e Progresso, 115, Barra Funda, São Paulo','https://www.booking.com/hotel/br/panamby-sapso-paulo.html','Cerca de 1,5 km do Nubank Parque · ~R$ 606 a noite em 20/02/2027.'],['Rio Hotel by Bourbon',4,8.9,'Av. Marquês de São Vicente, 77, Barra Funda, São Paulo','https://www.booking.com/hotel/br/rio-by-bourbon-barra-funda.html','Cerca de 2 km do show · ~R$ 613 a noite em 20/02/2027.'],['Mercure São Paulo Barra Funda',4,8.7,'Alameda Olga, 300, Barra Funda, São Paulo','https://www.booking.com/hotel/br/adagio-sao-paulo-barra-funda.html','Cerca de 1,7 km do show, com piscina · ~R$ 649 a noite em 20/02/2027.']],ver:[
   ['MASP e Avenida Paulista','Acervo com Van Gogh e Renoir; aos domingos a Paulista fecha para carros.','MASP, Av. Paulista, 1578, São Paulo'],
   ['Parque Ibirapuera','Marquise, Museu Afro Brasil e o MAM.','Parque Ibirapuera, São Paulo'],
@@ -1138,6 +1151,13 @@ const ATR=[
  {re:/museu de artes e oficios/,h:[null,null,['10:00','17:00'],['10:00','17:00'],['10:00','17:00'],['10:00','17:00'],['09:00','17:00']],p:'R$ 5 (meia R$ 2,50) · grátis aos sábados',n:'Horário: confirmar no site (as fontes divergem). Acessibilidade: confirmar no site.'},
  {re:/mirante do mangabeiras/,h:D7('08:00','21:00'),p:'Grátis',a:'sim',n:'Entrada até 20h30. Rampa até o primeiro deque e a praça principal.'},
  {re:/parque municipal/,h:[['07:00','17:00'],null,['07:00','21:00'],['07:00','21:00'],['07:00','21:00'],['07:00','21:00'],['07:00','21:00']],p:'Grátis (brinquedos e barcos à parte)',a:'sim',n:'Segunda-feira: confirmar no site. Entrada até 30 min antes de fechar.'},
+ /* ---------- Guarajuba ---------- */
+ {re:/tamar praia do forte/,p:'R$ 38 (meia R$ 19; até 5 anos grátis) · confirmar no site',n:'Geralmente de terça a domingo; horário: confirmar no site. Acessibilidade: confirmar no site.'},
+ {re:/castelo garcia/,h:[['10:00','18:00'],null,['10:00','17:00'],['10:00','17:00'],['10:00','17:00'],['10:00','18:00'],['10:00','18:00']],p:'R$ 50 + R$ 5 de taxa (meia R$ 25; PCD e até 5 anos grátis)',a:'parcial',n:'Rampa longa até as ruínas e empréstimo de cadeira de rodas; o 2º piso do solar é por escadas e passarelas de ferro. Feriados 10h–18h, com videomapping.'},
+ {re:/vila de praia do forte/,p:'Grátis',a:'parcial',n:'Ruas de pedra fechadas para carros: a cadeira de rodas trepida. Estacionamento pago na alta temporada.'},
+ {re:/arrecifes de guarajuba|praia de itacimirim/,p:'Grátis',n:'Melhor na maré baixa. Acesso por areia e pedras dos corais: difícil para cadeira de rodas e para quem anda com apoio.'},
+ {re:/sapiranga/,p:'confirmar no site',n:'Horário e preço: confirmar no site. Trilhas de terra com raízes e desníveis: difícil para cadeira de rodas.'},
+ {re:/aldeia hippie|arembepe/,p:'Grátis',n:'Acesso por areia fofa: difícil para cadeira de rodas. Horário: confirmar no local.'},
  /* ---------- São Paulo ---------- */
  {re:/\bmasp\b/,h:[['10:00','18:00'],null,['10:00','20:00'],['10:00','18:00'],['10:00','18:00'],['10:00','21:00'],['10:00','18:00']],p:'R$ 85 · grátis às terças e sex 18h–21h · PCD e acompanhante grátis',a:'sim',n:'Fecha às segundas; última entrada 1h antes.'},
  {re:/pinacoteca/,h:[['10:00','18:00'],['10:00','18:00'],null,['10:00','18:00'],['10:00','18:00'],['10:00','18:00'],['10:00','18:00']],p:'R$ 40 · grátis aos sábados',n:'Fecha às terças. No sábado do show (20/02) a entrada é grátis.'},
@@ -2203,6 +2223,7 @@ const CLIMA={
  'Anápolis':[/an[aá]polis/i,[[19,27],[19,27],[19,27],[18,27],[17,27],[16,26],[15,26],[17,28],[19,30],[19,29],[19,27],[19,26]]],
  'Florianópolis':[/florian[oó]polis|floripa/i,[[23,27],[23,27],[22,26],[20,25],[17,22],[15,20],[14,19],[14,20],[16,21],[18,23],[19,24],[21,26]]],
  'Belo Horizonte':[/belo horizonte/i,[[18,26],[18,27],[18,26],[16,25],[13,23],[12,23],[11,23],[12,24],[15,26],[17,27],[17,25],[18,26]]],
+ 'Guarajuba':[/guarajuba|itacimirim|praia do forte|cama[cç]ari/i,[[24,30],[25,30],[25,30],[24,28],[23,27],[23,26],[22,25],[22,25],[22,27],[23,28],[24,29],[24,30]]],
  'Rio de Janeiro':[/rio de janeiro/i,[[23,30],[23,31],[23,30],[21,28],[20,26],[18,25],[18,25],[18,26],[19,26],[20,27],[21,28],[22,29]]]
 };
 const MES_NOME=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
